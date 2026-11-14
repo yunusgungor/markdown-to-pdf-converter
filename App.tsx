@@ -12,6 +12,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 import Sidebar from './components/Sidebar';
 import Editor from './components/Editor';
 import SettingsModal from './components/SettingsModal';
+import ImportModal from './components/ImportModal';
+import { importFromFile, ImportResult } from './importService';
 import {
   enhanceMarkdownContent,
   prepareMarkdownForPdfLayout,
@@ -56,14 +58,6 @@ const safeStorage = {
   },
 };
 
-const readTextFile = (file: File): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => resolve((e.target?.result as string) || '');
-    reader.onerror = () => reject(reader.error);
-    reader.readAsText(file);
-  });
-
 const App: React.FC = () => {
   const [markdown, setMarkdown] = useState(() => {
     // ?? not || — an intentionally cleared document must stay empty after reload.
@@ -87,6 +81,7 @@ const App: React.FC = () => {
   const [zoom, setZoom] = useState(1);
   const [aiSettings, setAiSettings] = useState<AiSettings>(loadAiSettings);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = safeStorage.get('app-theme');
     return (saved as Theme) || Theme.LIGHT;
@@ -354,22 +349,19 @@ const App: React.FC = () => {
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await readTextFile(file);
-      setMarkdown(text);
-      setTitle(file.name.replace(/\.(md|markdown|txt)$/i, ''));
-    } catch {
-      setStatus({
-        status: AppStatus.ERROR,
-        message: 'Dosya okunamadı. Geçerli bir Markdown dosyası seçin.',
-      });
-    } finally {
-      // Allow re-selecting the same file (input keeps its value otherwise).
-      e.target.value = '';
-    }
+  const handleImported = (result: ImportResult) => {
+    setMarkdown(result.markdown);
+    if (result.title) setTitle(result.title);
+    setIsImportOpen(false);
+    if (!isEditorVisible) setIsEditorVisible(true);
+    setStatus({
+      status: AppStatus.IDLE,
+      message:
+        result.via === 'reader'
+          ? 'İçerik okuyucu servisi üzerinden alındı.'
+          : 'İçerik içe aktarıldı!',
+    });
+    setTimeout(() => setStatus({ status: AppStatus.IDLE }), 3000);
   };
 
   const markdownSections = createMarkdownSections(markdown);
@@ -402,7 +394,7 @@ const App: React.FC = () => {
           isEditorVisible={isEditorVisible}
           setIsEditorVisible={setIsEditorVisible}
           setEditorWidth={setEditorWidth}
-          onFileUpload={handleFileUpload}
+          onOpenImport={() => setIsImportOpen(true)}
           onClearContent={() => {
             if (confirm('Tüm içeriği temizlemek istiyor musunuz?'))
               setMarkdown('');
@@ -413,9 +405,23 @@ const App: React.FC = () => {
         <input
           ref={fileInputRef}
           type="file"
-          accept=".md"
+          accept=".md,.markdown,.mdx,.txt,.pdf,application/pdf,text/markdown,text/plain"
           className="hidden"
-          onChange={handleFileUpload}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+              void importFromFile(file)
+                .then(handleImported)
+                .catch((err) =>
+                  setStatus({
+                    status: AppStatus.ERROR,
+                    message:
+                      err instanceof Error ? err.message : 'Dosya okunamadı.',
+                  })
+                );
+            }
+            e.target.value = '';
+          }}
         />
 
         <Editor
@@ -549,6 +555,13 @@ const App: React.FC = () => {
           </span>
         </div>
       </footer>
+
+      {isImportOpen && (
+        <ImportModal
+          onImported={handleImported}
+          onClose={() => setIsImportOpen(false)}
+        />
+      )}
 
       {isSettingsOpen && (
         <SettingsModal

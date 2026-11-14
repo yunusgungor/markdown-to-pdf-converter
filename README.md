@@ -11,6 +11,7 @@
 - **Kendi anahtarınla AI (BYOK):** Hiçbir sunucu anahtarı yok. Her kullanıcı kendi API anahtarını girer; anahtar yalnızca kendi tarayıcısında saklanır.
 - **Çoklu sağlayıcı:** Google Gemini **ve** [OI]-uyumlu her endpoint ([OI], OpenRouter, Azure, Ollama, LM Studio, vLLM, ...).
 - **Canlı A4 önizleme:** Yazarken anlık PDF görünümü, %50–%200 arası yakınlaştırma (butonlar, `Ctrl/Alt + +/-/0`, `Ctrl + tekerlek`).
+- **Her şeyden içe aktarma:** Blog yazısı bağlantısı, PDF bağlantısı, Markdown bağlantısı veya yerel PDF/Markdown dosyası — tek tıkla editöre Markdown olarak gelir.
 - **Yüksek kaliteli export:** Tablolar, Mermaid diyagramları ve LaTeX formülleriyle kusursuz PDF.
 - **Karanlık mod**, mobil uyumlu düzen, otomatik kaydetme (localStorage).
 

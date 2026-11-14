@@ -2,15 +2,15 @@ import React from 'react';
 import {
   Columns,
   Eye,
-  PlusCircle,
   Trash2,
+  Upload,
 } from 'lucide-react';
 
 export interface SidebarProps {
   isEditorVisible: boolean;
   setIsEditorVisible: (visible: boolean) => void;
   setEditorWidth: (width: number) => void;
-  onFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onOpenImport: () => void;
   onClearContent: () => void;
 }
 
@@ -18,7 +18,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   isEditorVisible,
   setIsEditorVisible,
   setEditorWidth,
-  onFileUpload,
+  onOpenImport,
   onClearContent,
 }) => {
   return (
@@ -46,15 +46,14 @@ const Sidebar: React.FC<SidebarProps> = ({
       <div className="h-px w-8 bg-slate-100 dark:bg-slate-800"></div>
 
       <div className="flex flex-col gap-4">
-        <label className="p-3 text-slate-400 dark:text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-2xl transition-all cursor-pointer" aria-label="Markdown dosyası yükle">
-          <PlusCircle size={20} />
-          <input
-            type="file"
-            accept=".md"
-            className="hidden"
-            onChange={onFileUpload}
-          />
-        </label>
+        <button
+          onClick={onOpenImport}
+          aria-label="İçerik içe aktar: bağlantı, PDF veya Markdown"
+          title="İçerik içe aktar (URL / PDF / Markdown)"
+          className="p-3 text-slate-400 dark:text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-2xl transition-all"
+        >
+          <Upload size={20} />
+        </button>
 
         <button
           onClick={onClearContent}
