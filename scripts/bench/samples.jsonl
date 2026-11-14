@@ -1,0 +1,15 @@
+{"id":"highlight-exact","ok":true}
+{"id":"underline-exact","ok":true}
+{"id":"note-adds-ref-and-definition","ok":true}
+{"id":"note-numbers-past-existing","ok":true}
+{"id":"note-rejects-empty-text","ok":true}
+{"id":"whitespace-flexible-match","ok":true}
+{"id":"scopes-to-correct-block","ok":true}
+{"id":"throws-when-selection-missing","ok":true}
+{"id":"throws-when-section-missing","ok":true}
+{"id":"highlight-preserves-neighbours","ok":true}
+{"id":"underline-preserves-neighbours","ok":true}
+{"id":"annotates-inside-heading","ok":true}
+{"id":"note-definition-at-document-end","ok":true}
+{"id":"two-annotations-do-not-corrupt","ok":true}
+{"id":"empty-selection-rejected","ok":true}

@@ -3,10 +3,27 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import DOMPurify from 'dompurify';
 
 import Mermaid from './Mermaid';
 import { MarkdownSection } from '../utils/markdown';
+
+/**
+ * Annotations are written into the Markdown as raw HTML (`<mark>`, `<u>`), so
+ * the preview has to pass that through — but only those tags. Everything else
+ * is stripped by the sanitize schema, which is what keeps pasted/imported
+ * content from executing anything.
+ */
+const annotationSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), 'mark', 'u'],
+  attributes: {
+    ...defaultSchema.attributes,
+    sup: [...(defaultSchema.attributes?.sup ?? []), 'className'],
+  },
+};
 
 export interface PreviewProps {
   sections: MarkdownSection[];
@@ -81,9 +98,12 @@ const markdownComponents = {
 
 const Preview = forwardRef<HTMLDivElement, PreviewProps>(
   ({ sections, isExport = false, className = '', zoom = 1 }, ref) => {
+    const annotationStyles =
+      '[&_mark]:bg-amber-200 [&_mark]:px-0.5 [&_mark]:rounded-sm [&_mark]:text-slate-900 [&_u]:underline [&_u]:underline-offset-2 [&_u]:decoration-indigo-500 [&_sup.note-ref]:text-indigo-600 [&_sup.note-ref]:font-bold [&_sup.note-ref]:text-[0.7em]';
+
     const containerClassName = isExport
-      ? 'bg-white w-[210mm] max-w-[210mm] min-h-[297mm] px-[15mm] py-[20mm] text-slate-800 break-words prose-pdf'
-      : `bg-white w-full max-w-[800px] min-h-[1123px] paper-shadow px-[15mm] py-[20mm] md:px-[22mm] md:py-[25mm] text-slate-800 break-words prose-pdf origin-top transition-all hover:shadow-2xl rounded-[2px] ${className}`;
+      ? `bg-white w-[210mm] max-w-[210mm] min-h-[297mm] px-[15mm] py-[20mm] text-slate-800 break-words prose-pdf ${annotationStyles}`
+      : `bg-white w-full max-w-[800px] min-h-[1123px] paper-shadow px-[15mm] py-[20mm] md:px-[22mm] md:py-[25mm] text-slate-800 break-words prose-pdf origin-top transition-all hover:shadow-2xl rounded-[2px] ${annotationStyles} ${className}`;
 
     return (
       <div
@@ -105,11 +125,16 @@ const Preview = forwardRef<HTMLDivElement, PreviewProps>(
           return (
             <section
               key={`section-${index}`}
+              data-section-index={index}
               className={`content-section ${section.keepWithNext ? 'keep-with-next' : ''}`}
             >
               <ReactMarkdown
                 remarkPlugins={[remarkGfm, remarkMath]}
-                rehypePlugins={[[rehypeKatex, { strict: false }]]}
+                rehypePlugins={[
+                  rehypeRaw,
+                  [rehypeSanitize, annotationSchema],
+                  [rehypeKatex, { strict: false }],
+                ]}
                 components={markdownComponents}
               >
                 {section.content}

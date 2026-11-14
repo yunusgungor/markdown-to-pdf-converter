@@ -13,6 +13,8 @@ import Sidebar from './components/Sidebar';
 import Editor from './components/Editor';
 import SettingsModal from './components/SettingsModal';
 import ImportModal from './components/ImportModal';
+import AnnotationToolbar from './components/AnnotationToolbar';
+import { applyAnnotation, AnnotationKind } from './utils/annotations';
 import { importFromFile, ImportResult } from './importService';
 import {
   enhanceMarkdownContent,
@@ -82,6 +84,12 @@ const App: React.FC = () => {
   const [aiSettings, setAiSettings] = useState<AiSettings>(loadAiSettings);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [selection, setSelection] = useState<{
+    text: string;
+    sectionIndex: number;
+    x: number;
+    y: number;
+  } | null>(null);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = safeStorage.get('app-theme');
     return (saved as Theme) || Theme.LIGHT;
@@ -367,6 +375,79 @@ const App: React.FC = () => {
   const markdownSections = createMarkdownSections(markdown);
   const exportSections = createMarkdownSections(exportMarkdown ?? markdown);
 
+  /**
+   * Annotations are applied to the source Markdown, so the selection has to be
+   * mapped back to the block it came from. `data-section-index` on each rendered
+   * section is that link.
+   */
+  const handlePreviewMouseUp = () => {
+    const active = window.getSelection();
+    const text = active?.toString().trim() ?? '';
+    if (!active || !text || active.rangeCount === 0) {
+      setSelection(null);
+      return;
+    }
+
+    const range = active.getRangeAt(0);
+    const node =
+      range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
+        ? (range.commonAncestorContainer as Element)
+        : range.commonAncestorContainer.parentElement;
+    const sectionEl = node?.closest('[data-section-index]');
+    if (!sectionEl || !previewRef.current?.contains(sectionEl)) {
+      setSelection(null);
+      return;
+    }
+
+    const rect = range.getBoundingClientRect();
+    setSelection({
+      text,
+      sectionIndex: Number(sectionEl.getAttribute('data-section-index')),
+      x: rect.left + rect.width / 2,
+      y: rect.top,
+    });
+  };
+
+  const handleApplyAnnotation = (kind: AnnotationKind, noteText?: string) => {
+    if (!selection) return;
+    const section = markdownSections[selection.sectionIndex];
+    if (!section || section.type !== 'section') {
+      setSelection(null);
+      return;
+    }
+
+    try {
+      setMarkdown(
+        applyAnnotation({
+          markdown,
+          sectionContent: section.content,
+          selectedText: selection.text,
+          kind,
+          noteText,
+        })
+      );
+      setStatus({
+        status: AppStatus.IDLE,
+        message:
+          kind === 'note'
+            ? 'Not eklendi.'
+            : kind === 'highlight'
+              ? 'Metin vurgulandı.'
+              : 'Metnin altı çizildi.',
+      });
+      setTimeout(() => setStatus({ status: AppStatus.IDLE }), 2500);
+    } catch (error) {
+      setStatus({
+        status: AppStatus.ERROR,
+        message:
+          error instanceof Error ? error.message : 'Açıklama uygulanamadı.',
+      });
+    } finally {
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
+    }
+  };
+
   return (
     <ErrorBoundary>
       <div
@@ -491,6 +572,7 @@ const App: React.FC = () => {
           <div
             ref={previewScrollRef}
             className="flex-1 overflow-auto p-6 md:p-12 scroll-smooth"
+            onMouseUp={handlePreviewMouseUp}
           >
             <div className="mx-auto flex justify-center pb-20">
               <Preview
@@ -560,6 +642,18 @@ const App: React.FC = () => {
         <ImportModal
           onImported={handleImported}
           onClose={() => setIsImportOpen(false)}
+        />
+      )}
+
+      {selection && (
+        <AnnotationToolbar
+          x={selection.x}
+          y={selection.y}
+          onApply={handleApplyAnnotation}
+          onClose={() => {
+            setSelection(null);
+            window.getSelection()?.removeAllRanges();
+          }}
         />
       )}
 
