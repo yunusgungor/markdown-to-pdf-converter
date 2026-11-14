@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Local secrets
+.env
+.env.local
+.env.*.local
+
 # Local methodology tooling state
 .metodoloji/
 
