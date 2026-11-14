@@ -420,7 +420,9 @@ const App: React.FC = () => {
       setMarkdown(
         applyAnnotation({
           markdown,
-          sectionContent: section.content,
+          // `source`, not `content`: content has note references resolved to
+          // <sup>, so it no longer matches the raw Markdown we write into.
+          sectionContent: section.source,
           selectedText: selection.text,
           kind,
           noteText,
@@ -430,12 +432,21 @@ const App: React.FC = () => {
         status: AppStatus.IDLE,
         message:
           kind === 'note'
-            ? 'Not eklendi.'
+            ? 'Not eklendi — belgenin sonundaki “Notlar” bölümünde.'
             : kind === 'highlight'
               ? 'Metin vurgulandı.'
               : 'Metnin altı çizildi.',
       });
       setTimeout(() => setStatus({ status: AppStatus.IDLE }), 2500);
+
+      // A note lands in the trailing Notlar section, which may be far below the
+      // selection; bring it into view so the note is visibly there.
+      if (kind === 'note') {
+        requestAnimationFrame(() => {
+          const scroller = previewScrollRef.current;
+          if (scroller) scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
+        });
+      }
     } catch (error) {
       setStatus({
         status: AppStatus.ERROR,

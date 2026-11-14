@@ -2,7 +2,18 @@ export const PAGE_BREAK_TOKEN = '<<<PAGE_BREAK>>>';
 export const KEEP_WITH_NEXT_TOKEN = '<<<KEEP_WITH_NEXT>>>';
 
 export type MarkdownSection =
-  | { type: 'section'; content: string; keepWithNext: boolean }
+  | {
+      type: 'section';
+      /** What gets rendered: note references resolved, definitions removed. */
+      content: string;
+      /**
+       * The raw slice this block came from. Annotation writes back into the
+       * Markdown, so it must search the source, not the rendered form — the two
+       * differ as soon as one note exists.
+       */
+      source: string;
+      keepWithNext: boolean;
+    }
   | { type: 'page-break' };
 
 /** A `[^id]: text` definition, pulled out before the document is sectioned. */
@@ -116,9 +127,11 @@ export const splitMarkdownIntoBlocks = (content: string): string[] => {
 
 export const createMarkdownSections = (content: string): MarkdownSection[] => {
   const safeContent = content.trim() ? content : '_Doküman boş._';
-  const { content: withoutDefinitions, notes } = extractNotes(safeContent);
-  const blocks = splitMarkdownIntoBlocks(resolveNoteReferences(withoutDefinitions));
+  // Split the SOURCE, not a transformed copy: each section keeps its raw slice
+  // so an annotation can be written back at the exact offset it came from.
+  const blocks = splitMarkdownIntoBlocks(safeContent);
   const sections: MarkdownSection[] = [];
+  const notes: { id: string; text: string }[] = [];
   let keepWithNext = false;
 
   for (const block of blocks) {
@@ -133,10 +146,25 @@ export const createMarkdownSections = (content: string): MarkdownSection[] => {
       continue;
     }
 
+    // A block that is nothing but `[^n]: ...` lines is a definition block: it
+    // renders as part of the trailing notes list, never in place.
+    const lines = block.split(/\r?\n/);
+    const isDefinitionBlock = lines.every(
+      (line) => !line.trim() || NOTE_DEFINITION.test(line)
+    );
+    if (isDefinitionBlock) {
+      for (const line of lines) {
+        const definition = NOTE_DEFINITION.exec(line);
+        if (definition) notes.push({ id: definition[1], text: definition[2].trim() });
+      }
+      continue;
+    }
+
     const isHeading = /^#{1,6}\s/.test(block);
     sections.push({
       type: 'section',
-      content: block,
+      content: resolveNoteReferences(block),
+      source: block,
       keepWithNext: keepWithNext || isHeading,
     });
     keepWithNext = false;
@@ -151,11 +179,19 @@ export const createMarkdownSections = (content: string): MarkdownSection[] => {
         '## Notlar',
         ...notes.map((note) => `**${note.id}** — ${note.text}`),
       ].join('\n\n'),
+      source: '',
       keepWithNext: false,
     });
   }
 
   return sections.length > 0
     ? sections
-    : [{ type: 'section', content: safeContent, keepWithNext: false }];
+    : [
+        {
+          type: 'section',
+          content: safeContent,
+          source: safeContent,
+          keepWithNext: false,
+        },
+      ];
 };

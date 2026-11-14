@@ -1,0 +1,10 @@
+{"id":"section-carries-raw-source","ok":true}
+{"id":"content-is-the-rendered-form","ok":true}
+{"id":"definition-block-leaves-the-body","ok":true}
+{"id":"notes-render-as-trailing-section","ok":true}
+{"id":"underline-applies-after-a-note-exists","ok":true}
+{"id":"highlight-applies-after-a-note-exists","ok":true}
+{"id":"second-note-gets-the-next-id","ok":true}
+{"id":"rendered-content-would-have-failed","ok":true}
+{"id":"plain-document-roundtrips","ok":true}
+{"id":"two-notes-accumulate-in-order","ok":true}

@@ -66,29 +66,39 @@ describe('splitMarkdownIntoBlocks', () => {
 describe('createMarkdownSections', () => {
   it('should return single section for empty content', () => {
     const result = createMarkdownSections('');
-    expect(result).toEqual([{ type: 'section', content: '_Doküman boş._', keepWithNext: false }]);
+    expect(result).toMatchObject([{ type: 'section', content: '_Doküman boş._', keepWithNext: false }]);
   });
 
   it('should return single section for single paragraph', () => {
     const result = createMarkdownSections('Hello world');
-    expect(result).toEqual([{ type: 'section', content: 'Hello world', keepWithNext: false }]);
+    expect(result).toMatchObject([{ type: 'section', content: 'Hello world', keepWithNext: false }]);
   });
 
   it('should create multiple sections for multiple paragraphs', () => {
     const input = 'First paragraph\n\nSecond paragraph';
     const result = createMarkdownSections(input);
     expect(result).toHaveLength(2);
-    expect(result[0]).toEqual({ type: 'section', content: 'First paragraph', keepWithNext: false });
-    expect(result[1]).toEqual({ type: 'section', content: 'Second paragraph', keepWithNext: false });
+    expect(result[0]).toMatchObject({ type: 'section', content: 'First paragraph', keepWithNext: false });
+    expect(result[1]).toMatchObject({ type: 'section', content: 'Second paragraph', keepWithNext: false });
   });
 
   it('should create page-break sections', () => {
     const input = 'First\n<<<PAGE_BREAK>>>\nSecond';
     const result = createMarkdownSections(input);
     expect(result).toHaveLength(3);
-    expect(result[0]).toEqual({ type: 'section', content: 'First', keepWithNext: false });
+    expect(result[0]).toMatchObject({ type: 'section', content: 'First', keepWithNext: false });
     expect(result[1]).toEqual({ type: 'page-break' });
-    expect(result[2]).toEqual({ type: 'section', content: 'Second', keepWithNext: false });
+    expect(result[2]).toMatchObject({ type: 'section', content: 'Second', keepWithNext: false });
+  });
+
+  it('keeps the raw source alongside the rendered content', () => {
+    const result = createMarkdownSections('Body[^1].\n\n[^1]: the note');
+    const first = result[0];
+    expect(first.type).toBe('section');
+    if (first.type !== 'section') return;
+    // content is the rendered form; source is what annotations write into.
+    expect(first.content).toContain('<sup');
+    expect(first.source).toBe('Body[^1].');
   });
 
   it('should handle keep-with-next correctly', () => {
@@ -136,6 +146,6 @@ describe('createMarkdownSections', () => {
 
   it('should handle whitespace-only content gracefully', () => {
     const result = createMarkdownSections('   ');
-    expect(result).toEqual([{ type: 'section', content: '_Doküman boş._', keepWithNext: false }]);
+    expect(result).toMatchObject([{ type: 'section', content: '_Doküman boş._', keepWithNext: false }]);
   });
 });

@@ -99,7 +99,11 @@ const markdownComponents = {
 const Preview = forwardRef<HTMLDivElement, PreviewProps>(
   ({ sections, isExport = false, className = '', zoom = 1 }, ref) => {
     const annotationStyles =
-      '[&_mark]:bg-amber-200 [&_mark]:px-0.5 [&_mark]:rounded-sm [&_mark]:text-slate-900 [&_u]:underline [&_u]:underline-offset-2 [&_u]:decoration-indigo-500 [&_sup.note-ref]:text-indigo-600 [&_sup.note-ref]:font-bold [&_sup.note-ref]:text-[0.7em]';
+      '[&_mark]:bg-amber-200 [&_mark]:px-0.5 [&_mark]:rounded-sm [&_mark]:text-slate-900 ' +
+      '[&_u]:underline [&_u]:decoration-2 [&_u]:decoration-indigo-600 [&_u]:underline-offset-4 ' +
+      '[&_sup.note-ref]:mx-0.5 [&_sup.note-ref]:rounded [&_sup.note-ref]:bg-indigo-100 ' +
+      '[&_sup.note-ref]:px-1 [&_sup.note-ref]:py-0.5 [&_sup.note-ref]:text-[0.65em] ' +
+      '[&_sup.note-ref]:font-black [&_sup.note-ref]:text-indigo-700';
 
     const containerClassName = isExport
       ? `bg-white w-[210mm] max-w-[210mm] min-h-[297mm] px-[15mm] py-[20mm] text-slate-800 break-words prose-pdf ${annotationStyles}`

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import Preview from '../components/Preview';
 import { createMarkdownSections } from '../utils/markdown';
+import { applyAnnotation } from '../utils/annotations';
 
 // Mermaid pulls in a browser-only renderer; the assertions below are about the
 // surrounding markup, so stub it out.
@@ -50,5 +51,84 @@ describe('Preview code rendering', () => {
 
     expect(container.querySelector('.table-responsive')).not.toBeNull();
     expect(container.querySelector('table')).not.toBeNull();
+  });
+
+  it('renders annotation <mark> and <u> instead of stripping them', () => {
+    const { container } = renderMarkdown(
+      'Alpha <mark>beta</mark> and <u>gamma</u> delta.'
+    );
+
+    expect(container.querySelector('mark')?.textContent).toBe('beta');
+    expect(container.querySelector('u')?.textContent).toBe('gamma');
+  });
+
+  it('renders a note reference as a superscript', () => {
+    const { container } = renderMarkdown('Body[^1].\n\n[^1]: the note');
+
+    const sup = container.querySelector('sup.note-ref');
+    expect(sup?.textContent).toBe('1');
+  });
+
+  it('renders the trailing Notlar section with the note body', () => {
+    const { container } = renderMarkdown('Body[^1].\n\n[^1]: the note');
+
+    expect(container.textContent).toContain('Notlar');
+    expect(container.textContent).toContain('the note');
+  });
+});
+
+describe('annotation round-trip through the preview', () => {
+  const base = 'Alpha beta gamma.\n\nSecond block here.';
+
+  it('shows an underline in the rendered document', () => {
+    const markdown = applyAnnotation({
+      markdown: base,
+      sectionContent: 'Alpha beta gamma.',
+      selectedText: 'gamma',
+      kind: 'underline',
+    });
+    const { container } = renderMarkdown(markdown);
+    expect(container.querySelector('u')?.textContent).toBe('gamma');
+  });
+
+  it('shows a note reference and its body after adding a note', () => {
+    const markdown = applyAnnotation({
+      markdown: base,
+      sectionContent: 'Alpha beta gamma.',
+      selectedText: 'beta',
+      kind: 'note',
+      noteText: 'kontrol edilecek',
+    });
+    const { container } = renderMarkdown(markdown);
+
+    expect(container.querySelector('sup.note-ref')?.textContent).toBe('1');
+    expect(container.textContent).toContain('Notlar');
+    expect(container.textContent).toContain('kontrol edilecek');
+  });
+
+  it('still maps a second annotation after a note was added', () => {
+    const withNote = applyAnnotation({
+      markdown: base,
+      sectionContent: 'Alpha beta gamma.',
+      selectedText: 'beta',
+      kind: 'note',
+      noteText: 'ilk not',
+    });
+
+    // The section content handed back to the toolbar is the *rendered* form
+    // (references resolved, definitions pulled out), so a second annotation
+    // must still find its source span.
+    const sections = createMarkdownSections(withNote);
+    const first = sections[0];
+    expect(first.type).toBe('section');
+    if (first.type !== 'section') return;
+
+    const second = applyAnnotation({
+      markdown: withNote,
+      sectionContent: first.source,
+      selectedText: 'gamma',
+      kind: 'underline',
+    });
+    expect(second).toContain('<u>gamma</u>');
   });
 });
