@@ -20,19 +20,39 @@ export interface PreviewHandle {
 }
 
 const markdownComponents = {
-  code({ node, inline, className, children, ...props }: any) {
-    const match = /language-(\w+)/.exec(className || '');
-    if (!inline && match && match[1] === 'mermaid') {
+  // react-markdown v10 no longer passes `inline` to `code`, so block vs inline
+  // has to be decided at the `pre` level: every fenced block arrives wrapped in
+  // `pre`, and the inner `code` element is re-rendered here so the inline chip
+  // styling never leaks onto a block.
+  pre({ node: _node, children, ...props }: any) {
+    const child = React.Children.toArray(children)[0] as any;
+    const className: string = child?.props?.className ?? '';
+    const code = String(child?.props?.children ?? '').replace(/\n$/, '');
+
+    if (/language-mermaid/.test(className)) {
       return (
         <div className="mermaid-wrapper my-4 flex justify-center overflow-visible">
-          <Mermaid chart={String(children).replace(/\n$/, '')} />
+          <Mermaid chart={code} />
         </div>
       );
     }
+
+    return (
+      <pre
+        {...props}
+        className="my-5 overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 px-5 py-4"
+      >
+        <code className="font-mono text-[13px] font-normal leading-relaxed text-slate-800">
+          {code}
+        </code>
+      </pre>
+    );
+  },
+  code({ node: _node, className, children, ...props }: any) {
     return (
       <code
-        className={`${className} bg-slate-100 text-indigo-600 px-1.5 py-0.5 rounded-md text-[13px] font-mono font-medium`}
         {...props}
+        className={`${className ?? ''} rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] font-medium text-indigo-600`}
       >
         {children}
       </code>
