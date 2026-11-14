@@ -25,8 +25,8 @@ describe('App', () => {
     // Verify light mode is active
     expect(document.documentElement).not.toHaveClass('dark');
     
-    // Find and click theme toggle button (Turkish: "Karanlık Moda Geç")
-    const themeButton = screen.getByTitle('Karanlık Moda Geç');
+    // Find and click theme toggle button (Turkish: "Karanlık moda geç")
+    const themeButton = screen.getByRole('button', { name: 'Karanlık moda geç' });
     themeButton.click();
     
     // After click, dark mode should be active

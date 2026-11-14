@@ -1,72 +1,99 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import DOMPurify from 'dompurify';
 import {
-  Download,
   Sparkles,
-  Trash2,
-  PlusCircle,
-  Eye,
-  Maximize2,
-  Table as TableIcon,
-  Columns,
-  PanelLeftClose,
-  PanelLeft,
   Info,
-  Layers,
-  Check,
-  Loader2,
-  Sun,
-  Moon,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 
-import Mermaid from './components/Mermaid';
 import Header from './components/Header';
 import Preview from './components/Preview';
 import ErrorBoundary from './components/ErrorBoundary';
 import Sidebar from './components/Sidebar';
 import Editor from './components/Editor';
+import SettingsModal from './components/SettingsModal';
 import {
   enhanceMarkdownContent,
   prepareMarkdownForPdfLayout,
-} from './geminiService';
-import { AppStatus, GeminiServiceError, ProcessingState, Theme } from './types';
+  loadAiSettings,
+  saveAiSettings,
+} from './aiService';
 import {
-  PAGE_BREAK_TOKEN,
-  KEEP_WITH_NEXT_TOKEN,
-  MarkdownSection,
-  splitMarkdownIntoBlocks,
-  createMarkdownSections,
-} from './utils/markdown';
+  AiServiceError,
+  AiSettings,
+  AppStatus,
+  ProcessingState,
+  Theme,
+} from './types';
+import { createMarkdownSections } from './utils/markdown';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { createPaginatedExportRoot, exportCanvasSlicesToPdf } from './hooks/usePdfExport';
 
 const INITIAL_MD = ``;
 
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 2;
+const clampZoom = (value: number) =>
+  Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 10) / 10));
+
+// localStorage throws in private mode / when the quota is full; persistence is a
+// convenience here, never a reason to crash the editor.
+const safeStorage = {
+  get: (key: string): string | null => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set: (key: string, value: string): void => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* ignore */
+    }
+  },
+};
+
+const readTextFile = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve((e.target?.result as string) || '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(file);
+  });
+
 const App: React.FC = () => {
   const [markdown, setMarkdown] = useState(() => {
-    return localStorage.getItem('mdupdf-content') || INITIAL_MD;
+    // ?? not || — an intentionally cleared document must stay empty after reload.
+    return safeStorage.get('mdupdf-content') ?? INITIAL_MD;
   });
   const [title, setTitle] = useState(() => {
-    return localStorage.getItem('mdupdf-title') || 'Döküman Analiz Raporu';
+    return safeStorage.get('mdupdf-title') || 'Döküman Analiz Raporu';
   });
   const [status, setStatus] = useState<ProcessingState>({
     status: AppStatus.IDLE,
   });
-  const [editorWidth, setEditorWidth] = useState(window.innerWidth * 0.4);
-  const [isEditorVisible, setIsEditorVisible] = useState(true);
+  const [editorWidth, setEditorWidth] = useState(() =>
+    Math.max(300, Math.min(window.innerWidth * 0.4, window.innerWidth))
+  );
+  // Phones have no room for a split view: start on the preview, editor one tap away.
+  const [isEditorVisible, setIsEditorVisible] = useState(
+    () => window.innerWidth >= 768
+  );
   const [isResizing, setIsResizing] = useState(false);
   const [exportMarkdown, setExportMarkdown] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [aiSettings, setAiSettings] = useState<AiSettings>(loadAiSettings);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('app-theme');
+    const saved = safeStorage.get('app-theme');
     return (saved as Theme) || Theme.LIGHT;
   });
 
   const previewRef = useRef<HTMLDivElement>(null);
+  const previewScrollRef = useRef<HTMLDivElement>(null);
   const exportPreviewRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -74,7 +101,7 @@ const App: React.FC = () => {
   const exportToPdfRef = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('app-theme', theme);
+    safeStorage.set('app-theme', theme);
     if (theme === Theme.DARK) {
       document.documentElement.classList.add('dark');
     } else {
@@ -84,13 +111,14 @@ const App: React.FC = () => {
 
   // Save title to localStorage on change
   useEffect(() => {
-    localStorage.setItem('mdupdf-title', title);
+    safeStorage.set('mdupdf-title', title);
+    document.title = title.trim() ? `${title} — Markdown AI PDF Pro` : 'Markdown AI PDF Pro';
   }, [title]);
 
   // Debounced save for markdown content
   useEffect(() => {
     const timer = setTimeout(() => {
-      localStorage.setItem('mdupdf-content', markdown);
+      safeStorage.set('mdupdf-content', markdown);
     }, 500);
     return () => clearTimeout(timer);
   }, [markdown]);
@@ -98,6 +126,24 @@ const App: React.FC = () => {
   const toggleTheme = () => {
     setTheme((prev) => (prev === Theme.LIGHT ? Theme.DARK : Theme.LIGHT));
   };
+
+  const zoomIn = () => setZoom((z) => clampZoom(z + 0.1));
+  const zoomOut = () => setZoom((z) => clampZoom(z - 0.1));
+
+  // Ctrl/Cmd + scroll over the live preview zooms the paper instead of the page.
+  // passive:false is mandatory — Chrome ignores preventDefault on passive wheel
+  // listeners, and ctrl+wheel then falls through to the browser's own zoom.
+  useEffect(() => {
+    const el = previewScrollRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      setZoom((z) => clampZoom(z + (e.deltaY < 0 ? 0.1 : -0.1)));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false, capture: true });
+    return () => el.removeEventListener('wheel', onWheel, { capture: true });
+  }, []);
 
   const resize = useCallback(
     (e: MouseEvent) => {
@@ -129,7 +175,16 @@ const App: React.FC = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const isMod = e.ctrlKey || e.metaKey;
-      
+      // Chrome claims Ctrl+±/0 for page zoom and usually wins; Alt variants are
+      // unclaimed. AltGr sets both ctrl and alt, so !isMod keeps Turkish AltGr
+      // characters (e.g. AltGr+4) intact.
+      const isAltZoom = e.altKey && !isMod;
+      const isPlus =
+        e.key === '+' || e.key === '=' || e.code === 'NumpadAdd';
+      const isMinus =
+        e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract';
+      const isZero = e.key === '0' || e.code === 'Numpad0';
+
       if (isMod && e.key === 's') {
         e.preventDefault();
         if (exportToPdfRef.current) exportToPdfRef.current();
@@ -139,20 +194,43 @@ const App: React.FC = () => {
       } else if (isMod && e.key === 'o') {
         e.preventDefault();
         fileInputRef.current?.click();
+      } else if ((isMod || isAltZoom) && isPlus) {
+        e.preventDefault();
+        setZoom((z) => clampZoom(z + 0.1));
+      } else if ((isMod || isAltZoom) && isMinus) {
+        e.preventDefault();
+        setZoom((z) => clampZoom(z - 0.1));
+      } else if ((isMod || isAltZoom) && isZero) {
+        e.preventDefault();
+        setZoom(1);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    // Capture phase: the editor's own handlers must not swallow the shortcut first.
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () =>
+      window.removeEventListener('keydown', handleKeyDown, { capture: true });
   }, []);
 
+  const hasApiKey = Boolean(aiSettings.apiKey.trim());
+
   const handleEnhance = async () => {
+    // BYOK: without a key the only useful next step is the settings dialog.
+    if (!hasApiKey) {
+      setIsSettingsOpen(true);
+      setStatus({
+        status: AppStatus.ERROR,
+        message: 'AI için kendi API anahtarınızı tanımlayın.',
+      });
+      return;
+    }
+
     setStatus({
       status: AppStatus.PROCESSING,
-      message: 'Gemini içeriği optimize ediyor...',
+      message: 'AI içeriği optimize ediyor...',
     });
     try {
-      const enhanced = await enhanceMarkdownContent(markdown);
+      const enhanced = await enhanceMarkdownContent(markdown, aiSettings);
       setMarkdown(enhanced);
       setStatus({
         status: AppStatus.IDLE,
@@ -161,9 +239,7 @@ const App: React.FC = () => {
       setTimeout(() => setStatus({ status: AppStatus.IDLE }), 3000);
     } catch (err) {
       const message =
-        err instanceof GeminiServiceError
-          ? err.message
-          : 'AI işlemi başarısız.';
+        err instanceof AiServiceError ? err.message : 'AI işlemi başarısız.';
       setStatus({ status: AppStatus.ERROR, message });
     }
   };
@@ -171,20 +247,27 @@ const App: React.FC = () => {
   const exportToPdf = async () => {
     setStatus({
       status: AppStatus.EXPORTING,
-      message: 'AI destekli PDF düzeni hazırlanıyor...',
+      message: 'PDF düzeni hazırlanıyor...',
     });
     let exportContainer: HTMLDivElement | null = null;
 
     try {
       let preparedMarkdown = markdown;
-      try {
-        preparedMarkdown = await prepareMarkdownForPdfLayout(markdown);
-      } catch (err) {
-        const fallbackMessage =
-          err instanceof GeminiServiceError
-            ? `${err.message} Yerel PDF düzenine geçiliyor...`
-            : 'AI düzeni hazırlanamadı. Yerel PDF düzenine geçiliyor...';
-        setStatus({ status: AppStatus.EXPORTING, message: fallbackMessage });
+      // The local pagination path is fully functional on its own — AI layout is
+      // an enhancement, never a prerequisite for getting a PDF.
+      if (hasApiKey) {
+        try {
+          preparedMarkdown = await prepareMarkdownForPdfLayout(
+            markdown,
+            aiSettings
+          );
+        } catch (err) {
+          const fallbackMessage =
+            err instanceof AiServiceError
+              ? `${err.message} Yerel PDF düzenine geçiliyor...`
+              : 'AI düzeni hazırlanamadı. Yerel PDF düzenine geçiliyor...';
+          setStatus({ status: AppStatus.EXPORTING, message: fallbackMessage });
+        }
       }
       setExportMarkdown(preparedMarkdown);
 
@@ -271,59 +354,26 @@ const App: React.FC = () => {
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      setMarkdown((ev.target?.result as string) || '');
-      setTitle(file.name.replace('.md', ''));
-    };
-    reader.readAsText(file);
+    try {
+      const text = await readTextFile(file);
+      setMarkdown(text);
+      setTitle(file.name.replace(/\.(md|markdown|txt)$/i, ''));
+    } catch {
+      setStatus({
+        status: AppStatus.ERROR,
+        message: 'Dosya okunamadı. Geçerli bir Markdown dosyası seçin.',
+      });
+    } finally {
+      // Allow re-selecting the same file (input keeps its value otherwise).
+      e.target.value = '';
+    }
   };
 
   const markdownSections = createMarkdownSections(markdown);
   const exportSections = createMarkdownSections(exportMarkdown ?? markdown);
-
-  const markdownComponents = {
-    code({ node, inline, className, children, ...props }: any) {
-      const match = /language-(\w+)/.exec(className || '');
-      if (!inline && match && match[1] === 'mermaid') {
-        return (
-          <div className="mermaid-wrapper my-4 flex justify-center overflow-visible">
-            <Mermaid chart={String(children).replace(/\n$/, '')} />
-          </div>
-        );
-      }
-      return (
-        <code
-          className={`${className} bg-slate-100 text-indigo-600 px-1.5 py-0.5 rounded-md text-[13px] font-mono font-medium`}
-          {...props}
-        >
-          {children}
-        </code>
-      );
-    },
-    table: ({ children }: any) => (
-      <div className="table-responsive my-6">
-        <table className="min-w-full">{children}</table>
-      </div>
-    ),
-    img: ({ src, alt }: any) => (
-      <div className="my-8 flex flex-col items-center">
-        <img
-          src={DOMPurify.sanitize(src || '')}
-          alt={DOMPurify.sanitize(alt || '')}
-          className="shadow-md border border-slate-100"
-        />
-        {alt && (
-          <span className="text-[10px] text-slate-400 mt-2 font-medium italic">
-            {DOMPurify.sanitize(alt || '')}
-          </span>
-        )}
-      </div>
-    ),
-  };
 
   return (
     <ErrorBoundary>
@@ -341,6 +391,8 @@ const App: React.FC = () => {
         status={status}
         onEnhance={handleEnhance}
         onExportPdf={exportToPdf}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        hasApiKey={hasApiKey}
       />
 
       {/* Main Workspace */}
@@ -399,19 +451,47 @@ const App: React.FC = () => {
             </div>
             <div className="flex items-center gap-4 text-[10px] text-slate-400 dark:text-slate-500 font-bold">
               <span className="italic">Çözünürlük: 300 DPI</span>
-              <Maximize2
-                size={13}
-                className="hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
-              />
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={zoomOut}
+                  disabled={zoom <= ZOOM_MIN}
+                  title="Uzaklaştır (Ctrl/Alt + −, Ctrl + tekerlek)"
+                  aria-label="Uzaklaştır"
+                  className="p-1 rounded hover:text-indigo-600 dark:hover:text-indigo-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  <ZoomOut size={14} />
+                </button>
+                <button
+                  onClick={() => setZoom(1)}
+                  title="%100'e sıfırla (Ctrl/Alt + 0)"
+                  aria-label="Yakınlaştırmayı sıfırla"
+                  className="w-11 text-center tabular-nums hover:text-indigo-600 dark:hover:text-indigo-400"
+                >
+                  {Math.round(zoom * 100)}%
+                </button>
+                <button
+                  onClick={zoomIn}
+                  disabled={zoom >= ZOOM_MAX}
+                  title="Yakınlaştır (Ctrl/Alt + +, Ctrl + tekerlek)"
+                  aria-label="Yakınlaştır"
+                  className="p-1 rounded hover:text-indigo-600 dark:hover:text-indigo-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  <ZoomIn size={14} />
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="flex-1 overflow-auto p-6 md:p-12 scroll-smooth">
+          <div
+            ref={previewScrollRef}
+            className="flex-1 overflow-auto p-6 md:p-12 scroll-smooth"
+          >
             <div className="mx-auto flex justify-center pb-20">
               <Preview
                 ref={previewRef}
                 sections={markdownSections}
                 className="paper-shadow origin-top transition-all hover:shadow-2xl"
+                zoom={zoom}
               />
             </div>
           </div>
@@ -434,10 +514,19 @@ const App: React.FC = () => {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
             <div
-              className={`w-2 h-2 rounded-full ${status.status === AppStatus.IDLE ? 'bg-emerald-500' : 'bg-indigo-600 animate-pulse'}`}
+              className={`w-2 h-2 rounded-full ${
+                status.status === AppStatus.IDLE
+                  ? 'bg-emerald-500'
+                  : status.status === AppStatus.ERROR
+                    ? 'bg-red-500'
+                    : 'bg-indigo-600 animate-pulse'
+              }`}
               aria-hidden="true"
             ></div>
-            <span className="text-slate-600 dark:text-slate-400 uppercase tracking-tight" aria-live="polite">
+            <span
+              className={`uppercase tracking-tight ${status.status === AppStatus.ERROR ? 'text-red-600 dark:text-red-400' : 'text-slate-600 dark:text-slate-400'}`}
+              aria-live="polite"
+            >
               {status.message || 'Sistem Hazır'}
             </span>
           </div>
@@ -460,6 +549,20 @@ const App: React.FC = () => {
           </span>
         </div>
       </footer>
+
+      {isSettingsOpen && (
+        <SettingsModal
+          settings={aiSettings}
+          onSave={(next) => {
+            setAiSettings(next);
+            saveAiSettings(next);
+            setIsSettingsOpen(false);
+            setStatus({ status: AppStatus.IDLE, message: 'AI ayarları kaydedildi.' });
+            setTimeout(() => setStatus({ status: AppStatus.IDLE }), 2500);
+          }}
+          onClose={() => setIsSettingsOpen(false)}
+        />
+      )}
 
       {/* Processing Overlay */}
       {(status.status === AppStatus.PROCESSING ||

@@ -12,6 +12,7 @@ export interface PreviewProps {
   sections: MarkdownSection[];
   isExport?: boolean;
   className?: string;
+  zoom?: number;
 }
 
 export interface PreviewHandle {
@@ -59,13 +60,17 @@ const markdownComponents = {
 };
 
 const Preview = forwardRef<HTMLDivElement, PreviewProps>(
-  ({ sections, isExport = false, className = '' }, ref) => {
+  ({ sections, isExport = false, className = '', zoom = 1 }, ref) => {
     const containerClassName = isExport
       ? 'bg-white w-[210mm] max-w-[210mm] min-h-[297mm] px-[15mm] py-[20mm] text-slate-800 break-words prose-pdf'
       : `bg-white w-full max-w-[800px] min-h-[1123px] paper-shadow px-[15mm] py-[20mm] md:px-[22mm] md:py-[25mm] text-slate-800 break-words prose-pdf origin-top transition-all hover:shadow-2xl rounded-[2px] ${className}`;
 
     return (
-      <div ref={ref} className={containerClassName}>
+      <div
+        ref={ref}
+        className={containerClassName}
+        style={isExport || zoom === 1 ? undefined : { zoom }}
+      >
         {sections.map((section, index) => {
           if (section.type === 'page-break') {
             return (

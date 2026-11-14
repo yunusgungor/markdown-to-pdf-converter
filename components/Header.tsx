@@ -1,14 +1,15 @@
 import React from 'react';
-import { 
-  Layers, 
-  Check, 
-  PanelLeftClose, 
-  PanelLeft, 
-  Moon, 
-  Sun, 
-  Sparkles, 
-  Download, 
-  Loader2 
+import {
+  Layers,
+  Check,
+  PanelLeftClose,
+  PanelLeft,
+  Moon,
+  Sun,
+  Sparkles,
+  Download,
+  Loader2,
+  KeyRound,
 } from 'lucide-react';
 import { Theme, AppStatus } from '../types';
 
@@ -25,6 +26,8 @@ interface HeaderProps {
   };
   onEnhance: () => void;
   onExportPdf: () => void;
+  onOpenSettings: () => void;
+  hasApiKey: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -37,6 +40,8 @@ const Header: React.FC<HeaderProps> = ({
   status,
   onEnhance,
   onExportPdf,
+  onOpenSettings,
+  hasApiKey,
 }) => {
   return (
     <header className="no-print bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-3.5 flex items-center justify-between z-30 shadow-sm transition-colors duration-300">
@@ -75,7 +80,21 @@ const Header: React.FC<HeaderProps> = ({
 
       <div className="flex items-center gap-3">
         <button
+          onClick={onOpenSettings}
+          aria-label="AI sağlayıcı ayarları"
+          title={hasApiKey ? 'AI sağlayıcısı (anahtar tanımlı)' : 'AI sağlayıcısı — anahtar gerekli'}
+          className="relative p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750 transition-all shadow-sm"
+        >
+          <KeyRound size={20} />
+          <span
+            className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${hasApiKey ? 'bg-emerald-500' : 'bg-amber-500'}`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <button
           onClick={onThemeToggle}
+          title={theme === Theme.LIGHT ? 'Karanlık moda geç' : 'Aydınlık moda geç'}
           aria-label={theme === Theme.LIGHT ? 'Karanlık moda geç' : 'Aydınlık moda geç'}
           className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750 transition-all shadow-sm"
         >
