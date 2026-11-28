@@ -33,6 +33,17 @@ import { createMarkdownSections } from './utils/markdown';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { createPaginatedExportRoot, exportCanvasSlicesToPdf } from './hooks/usePdfExport';
+import PresenceBar from './components/PresenceBar';
+import {
+  CollabSession,
+  Peer,
+  collabHost,
+  joinRoom,
+  newRoomId,
+  readRoomFromHash,
+  replaceText,
+  writeRoomToHash,
+} from './utils/collab';
 
 const INITIAL_MD = ``;
 
@@ -95,6 +106,24 @@ const App: React.FC = () => {
     return (saved as Theme) || Theme.LIGHT;
   });
 
+  // --- Collaboration (E-003) ------------------------------------------------
+  // A room exists only when the URL carries an unguessable id (`#d=<token>`);
+  // no id means a private local document, exactly as before.
+  const collabConfigured = Boolean(collabHost());
+  const [room, setRoom] = useState<string | null>(() => readRoomFromHash());
+  const [peers, setPeers] = useState<Peer[]>([]);
+  const [collabStatus, setCollabStatus] = useState({
+    connected: false,
+    synced: false,
+  });
+  const collabRef = useRef<CollabSession | null>(null);
+  // The last text this client knows about. The diff in replaceText needs it,
+  // and reading it from state inside the effect would go stale on fast input.
+  const lastTextRef = useRef(markdown);
+  // Guards the ping-pong: a remote update sets state, which must NOT be pushed
+  // back into Yjs as if it were a local edit.
+  const applyingRemoteRef = useRef(false);
+
   const previewRef = useRef<HTMLDivElement>(null);
   const previewScrollRef = useRef<HTMLDivElement>(null);
   const exportPreviewRef = useRef<HTMLDivElement>(null);
@@ -125,6 +154,64 @@ const App: React.FC = () => {
     }, 500);
     return () => clearTimeout(timer);
   }, [markdown]);
+
+  // --- Collaboration session (E-003) ---------------------------------------
+  // Only runs when the URL names a room. The seed is whatever this browser has
+  // locally, and it is contributed only if the room is still empty, so joining
+  // a shared link never overwrites the document already in the room.
+  useEffect(() => {
+    const host = collabHost();
+    if (!host || !room) return;
+
+    const session = joinRoom(host, room, lastTextRef.current, {
+      onText: (text) => {
+        lastTextRef.current = text;
+        applyingRemoteRef.current = true;
+        setMarkdown(text);
+      },
+      onPeers: setPeers,
+      onStatus: (connected, synced) => setCollabStatus({ connected, synced }),
+    });
+    collabRef.current = session;
+
+    return () => {
+      session.destroy();
+      collabRef.current = null;
+      setPeers([]);
+      setCollabStatus({ connected: false, synced: false });
+    };
+  }, [room]);
+
+  // Push local edits into the shared document as a minimal diff. Skipped when
+  // the change came from the room itself, or it would echo back forever.
+  useEffect(() => {
+    if (applyingRemoteRef.current) {
+      applyingRemoteRef.current = false;
+      return;
+    }
+    const session = collabRef.current;
+    if (!session) {
+      lastTextRef.current = markdown;
+      return;
+    }
+    if (markdown === session.ytext.toString()) return;
+
+    replaceText(session.ytext, lastTextRef.current, markdown);
+    lastTextRef.current = markdown;
+  }, [markdown]);
+
+  const shareDocument = useCallback(() => {
+    const host = collabHost();
+    if (!host) return;
+    const id = room ?? newRoomId();
+    if (!room) {
+      setRoom(id);
+    }
+    writeRoomToHash(id);
+    void navigator.clipboard?.writeText(window.location.href).catch(() => {
+      /* clipboard can be blocked; the URL is in the address bar either way */
+    });
+  }, [room]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === Theme.LIGHT ? Theme.DARK : Theme.LIGHT));
@@ -477,6 +564,9 @@ const App: React.FC = () => {
         onExportPdf={exportToPdf}
         onOpenSettings={() => setIsSettingsOpen(true)}
         hasApiKey={hasApiKey}
+        canCollab={collabConfigured}
+        onShare={shareDocument}
+        isShared={Boolean(room)}
       />
 
       {/* Main Workspace */}
@@ -492,6 +582,17 @@ const App: React.FC = () => {
               setMarkdown('');
           }}
         />
+
+        {/* Who else is in this room. Renders nothing for a local document. */}
+        {collabConfigured && room && (
+          <div className="no-print absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
+            <PresenceBar
+              peers={peers}
+              connected={collabStatus.connected}
+              synced={collabStatus.synced}
+            />
+          </div>
+        )}
 
         {/* Hidden file input for Ctrl+O shortcut */}
         <input

@@ -48,7 +48,7 @@ export default tseslint.config(
 
   // TypeScript/JS rules
   {
-    files: ['**/*.{ts,tsx,js,jsx}'],
+    files: ['**/*.{ts,tsx,js,jsx,mjs}'],
     plugins: {
       'react-hooks': reactHooks,
     },
@@ -68,6 +68,22 @@ export default tseslint.config(
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+    },
+  },
+
+  // The measurement benches (scripts/bench/*.mjs) are plain Node CLIs whose
+  // stdout is a contract the methodology gate parses, and the existing ones
+  // declare `/* global console */` themselves. Lint them as Node programs.
+  {
+    files: ['scripts/bench/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      'no-console': 'off',
+      'no-redeclare': 'off',
     },
   }
 );

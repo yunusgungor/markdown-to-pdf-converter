@@ -10,6 +10,8 @@ import {
   Download,
   Loader2,
   KeyRound,
+  Share2,
+  CheckCheck,
 } from 'lucide-react';
 import { Theme, AppStatus } from '../types';
 
@@ -28,6 +30,12 @@ interface HeaderProps {
   onExportPdf: () => void;
   onOpenSettings: () => void;
   hasApiKey: boolean;
+  /** True when a collaboration worker is configured for this build. */
+  canCollab: boolean;
+  /** Create or copy this document's secret link. */
+  onShare: () => void;
+  /** True once the URL carries a room id. */
+  isShared: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -42,6 +50,9 @@ const Header: React.FC<HeaderProps> = ({
   onExportPdf,
   onOpenSettings,
   hasApiKey,
+  canCollab,
+  onShare,
+  isShared,
 }) => {
   return (
     <header className="no-print bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-3.5 flex items-center justify-between z-30 shadow-sm transition-colors duration-300">
@@ -79,6 +90,17 @@ const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="flex items-center gap-3">
+        {canCollab && (
+          <button
+            onClick={onShare}
+            aria-label={isShared ? 'Paylaşım bağlantısını kopyala' : 'Belgeyi paylaş, canlı ortak düzenleme aç'}
+            title={isShared ? 'Canlı düzenleme açık — bağlantıyı kopyala' : 'Belgeyi paylaş (canlı ortak düzenleme)'}
+            className={`p-2.5 rounded-xl border transition-all shadow-sm flex items-center gap-2 text-sm font-bold ${isShared ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'}`}
+          >
+            {isShared ? <CheckCheck size={20} /> : <Share2 size={20} />}
+          </button>
+        )}
+
         <button
           onClick={onOpenSettings}
           aria-label="AI sağlayıcı ayarları"

@@ -1,0 +1,12 @@
+{"id":"disjoint-inserts","ok":false}
+{"id":"same-sentence-both-edit","ok":false}
+{"id":"alternating-interleaved","ok":false}
+{"id":"overlapping-deletes","ok":false}
+{"id":"two-inserts-at-zero","ok":false}
+{"id":"edit-next-to-unicode","ok":false}
+{"id":"newline-vs-same-line-edit","ok":true}
+{"id":"rapid-many-edits","ok":false}
+{"id":"offline-client-rejoins","ok":false}
+{"id":"identical-concurrent-insert","ok":false}
+{"id":"minimal-diff-both-sides","ok":false}
+{"id":"annotation-markers-survive","ok":false}

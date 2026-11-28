@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mdupdf-collab",
+  "main": "worker/collab.ts",
+  "compatibility_date": "2025-06-01",
+  "durable_objects": {
+    "bindings": [{ "name": "Main", "class_name": "YServer" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["YServer"] }]
+}

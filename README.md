@@ -14,6 +14,7 @@
 - **Her şeyden içe aktarma:** Blog yazısı bağlantısı, PDF bağlantısı, Markdown bağlantısı veya yerel PDF/Markdown dosyası — tek tıkla editöre Markdown olarak gelir.
 - **Yüksek kaliteli export:** Tablolar, Mermaid diyagramları ve LaTeX formülleriyle kusursuz PDF.
 - **Karanlık mod**, mobil uyumlu düzen, otomatik kaydetme (localStorage).
+- **Canlı ortak düzenleme (opsiyonel):** Belgeyi paylaştığında tahmin edilemez bir gizli bağlantı üretilir; o bağlantıyı açan herkes aynı belgeyi **gerçek zamanlı** düzenler — karakter kaybı olmadan (Yjs CRDT), kim düzenlediği görünür. Kurulum için `docs/project-context.md` → *Collaboration deployment*.
 
 ## 🛠️ Kurulum
 

@@ -59,6 +59,61 @@ browser and talks to Gemini or any OpenAI-compatible `/chat/completions`
 endpoint. Never reintroduce a build-time `VITE_*_API_KEY`: it ships in the
 public JS bundle.
 
+### 5. Collaboration writes through a minimal diff, never a whole-string assign
+
+`utils/collab.ts` `replaceText` applies the smallest prefix/suffix edit to the
+shared `Y.Text`. Assigning the whole string (`delete(0,len)` + `insert`) looks
+correct locally and silently destroys the other editor's concurrent typing —
+that is exactly what E-003's control arm measures (0.0833 vs 1.0). Any change
+to the textarea binding must keep the diff path.
+
+Every remote update sets `applyingRemoteRef` before `setMarkdown`, and the
+push-to-Yjs effect skips once when it is set. Removing that guard makes the
+two effects echo each other.
+
+Room ids are 32 hex chars from `crypto.getRandomValues`, carried in the URL
+**hash** (`#d=<token>`) so they never reach server logs or the Referer header.
+The room id IS the credential — there are no accounts.
+
+## Collaboration deployment
+
+The app runs fully local without this. Live sync is opt-in per *room*, not per
+build: `utils/collab.ts` bakes in a default worker host so sharing works on any
+deploy, and `VITE_COLLAB_HOST` overrides it (`off` disables sharing).
+
+**Deployed worker:** `mdupdf-collab.gigl.workers.dev` (account: gigl).
+
+```bash
+npx wrangler login
+npx wrangler deploy          # uses wrangler.jsonc → Worker "mdupdf-collab"
+```
+
+`worker/collab.ts` is the entire backend (`YServer` from `y-partyserver`):
+one Yjs doc per room in Durable Object SQLite storage, WebSocket sync,
+awareness relayed, state persisted. No database to provision, no bucket.
+
+**Cost note:** Workers + SQLite-backed Durable Objects are on the free plan at
+small scale. Watch the Durable Object request/duration line if rooms get busy.
+
+### What was verified, and what was not
+
+Verified against the deployed worker (2026-11-28), two real WebSocket clients
+plus a fresh third client for persistence:
+
+- client A's insert reached client B;
+- concurrent inserts from both sides converged to identical text with neither
+  side lost;
+- a fresh third client joined and matched the converged document (so the
+  Durable Object persisted state, not just in-memory session state);
+- awareness reported 3 peers.
+
+**Not verified:** a human actually clicking the share button in two real
+browser tabs. The React wiring (room effect, echo guard, `replaceText`, share
+button) is covered by jsdom tests in `__tests__/collab.test.ts` with the socket
+faked, and the socket/worker half is proven by the live run above — but nobody
+has yet gone through the real click path. Do that before announcing it.
+
+
 ## Methodology Policy
 
 This project runs the methodology's **research wing** (E records) and does not
