@@ -39,7 +39,7 @@ const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
       aria-label="Açıklama araçları"
       onMouseDown={(e) => e.preventDefault()}
     >
-      <div className="flex items-center gap-1 border-2 border-ink bg-plate p-1 shadow-[4px_4px_0_var(--color-paper-3)]">
+      <div className="flex items-center gap-1 rounded-panel border border-line bg-plate p-1 shadow-e3">
         {isNoteOpen ? (
           <div className="flex flex-col gap-2 p-1.5 w-64">
             <textarea

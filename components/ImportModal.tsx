@@ -71,7 +71,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-ink/50 p-4"
+      className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-ink/45 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-title"
@@ -79,14 +79,14 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
     >
-      <div className="plate w-full max-w-lg p-6">
+      <div className="panel w-full max-w-lg bg-plate p-6">
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center bg-ink text-paper">
+            <div className="flex h-8 w-8 items-center justify-center rounded-control bg-ink text-inverse">
               <Upload size={18} />
             </div>
             <div>
-              <h2 id="import-title" className="font-display text-[15px] font-bold tracking-[-0.02em] text-ink">
+              <h2 id="import-title" className="font-display text-[15px] font-semibold tracking-[-0.02em] text-ink">
                 İçerik İçe Aktar
               </h2>
               <p className="t-label mt-0.5 block">
@@ -98,7 +98,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
             onClick={onClose}
             disabled={Boolean(busy)}
             aria-label="İçe aktarmayı kapat"
-            className="t-btn t-icon border-0 bg-transparent"
+            className="t-btn t-icon border-transparent bg-transparent shadow-none"
           >
             <X size={18} />
           </button>
@@ -136,17 +136,17 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
         </form>
 
         <div className="flex items-center gap-3 my-5">
-          <div className="h-px flex-1 bg-rule" />
+          <div className="h-px flex-1 bg-line" />
           <span className="t-label">
             veya
           </span>
-          <div className="h-px flex-1 bg-rule" />
+          <div className="h-px flex-1 bg-line" />
         </div>
 
         <div
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
-          className="border-2 border-dashed border-rule px-4 py-6 text-center"
+          className="rounded-card border border-dashed border-line-strong bg-paper px-4 py-6 text-center"
         >
           <FileText size={22} className="mx-auto mb-2 text-muted" />
           <p className="mb-3 text-[13px] text-muted">
@@ -172,7 +172,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-none border-l-2 border-danger bg-paper-2 px-3 py-2 text-[13px] font-medium text-danger"
+            className="mt-4 flex items-start gap-2 rounded-control border border-[color-mix(in_oklab,var(--color-error)_35%,transparent)] bg-[color-mix(in_oklab,var(--color-error)_8%,transparent)] px-3 py-2 text-[13px] font-medium text-danger"
           >
             <AlertCircle size={14} className="mt-0.5 shrink-0" />
             <span>{error}</span>

@@ -644,20 +644,20 @@ const App: React.FC = () => {
 
         {/* PDF Preview Area */}
         <div className="preview-container relative flex flex-1 flex-col overflow-hidden transition-colors duration-300">
-          <div className="z-10 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-1.5 transition-colors duration-300">
+          <div className="z-10 flex items-center justify-between border-b border-line bg-paper-2 px-4 py-2 transition-colors duration-300">
             <div className="flex items-center gap-3">
               <span className="t-label">A4 canlı render</span>
               <span className="code text-[11px] text-muted">210 × 297 mm</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="t-label">300 DPI</span>
-              <div className="flex items-center border border-rule">
+              <div className="flex items-center overflow-hidden rounded-control border border-line">
                 <button
                   onClick={zoomOut}
                   disabled={zoom <= ZOOM_MIN}
                   title="Uzaklaştır (Ctrl/Alt + −, Ctrl + tekerlek)"
                   aria-label="Uzaklaştır"
-                  className="flex h-6 w-6 items-center justify-center text-muted hover:bg-paper-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                  className="flex h-6 w-6 items-center justify-center text-muted hover:bg-paper-3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   <ZoomOut size={13} aria-hidden="true" />
                 </button>
@@ -665,7 +665,7 @@ const App: React.FC = () => {
                   onClick={() => setZoom(1)}
                   title="%100'e sıfırla (Ctrl/Alt + 0)"
                   aria-label="Yakınlaştırmayı sıfırla"
-                  className="code w-12 border-x border-rule text-center text-[11px] text-ink-2 hover:bg-paper-2"
+                  className="code tabular w-12 border-x border-line text-center text-[11px] text-ink-2 hover:bg-paper-3"
                 >
                   {Math.round(zoom * 100)}%
                 </button>
@@ -674,7 +674,7 @@ const App: React.FC = () => {
                   disabled={zoom >= ZOOM_MAX}
                   title="Yakınlaştır (Ctrl/Alt + +, Ctrl + tekerlek)"
                   aria-label="Yakınlaştır"
-                  className="flex h-6 w-6 items-center justify-center text-muted hover:bg-paper-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                  className="flex h-6 w-6 items-center justify-center text-muted hover:bg-paper-3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   <ZoomIn size={13} aria-hidden="true" />
                 </button>
@@ -711,7 +711,7 @@ const App: React.FC = () => {
       </div>
 
       {/* Footer Info */}
-      <footer className="z-30 flex items-center justify-between border-t-2 border-ink bg-paper px-4 py-1.5 transition-colors duration-300">
+      <footer className="z-30 flex items-center justify-between border-t border-line bg-paper-2 px-4 py-2 transition-colors duration-300">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <div
@@ -731,7 +731,7 @@ const App: React.FC = () => {
               {status.message || 'Hazır'}
             </span>
           </div>
-          <div className="h-3 w-px bg-rule" />
+          <div className="h-3 w-px bg-line" />
           <div className="code flex gap-4 text-[11px] text-muted">
             <span>{markdown.split('\n').length} satır</span>
             <span>
@@ -743,7 +743,7 @@ const App: React.FC = () => {
           <span className="flex cursor-help items-center gap-1.5 text-[12px] hover:text-ink">
             <Info size={12} aria-hidden="true" /> Destek
           </span>
-          <span className="h-3 w-px bg-rule" />
+          <span className="h-3 w-px bg-line" />
           <span className="code text-[11px]">V5.2</span>
         </div>
       </footer>
@@ -785,13 +785,13 @@ const App: React.FC = () => {
       {(status.status === AppStatus.PROCESSING ||
         status.status === AppStatus.EXPORTING) && (
         <div
-          className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-ink/20"
+          className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-ink/45"
           role="status"
           aria-live="polite"
         >
-          <div className="plate flex max-w-sm flex-col items-center gap-5 p-8 text-center">
+          <div className="panel flex max-w-sm flex-col items-center gap-5 p-8 text-center">
             <div className="relative h-16 w-16">
-              <div className="h-16 w-16 animate-spin border-4 border-rule border-t-accent" />
+              <div className="h-14 w-14 animate-spin rounded-full border-2 border-line border-t-accent" />
               <div className="absolute inset-0 flex items-center justify-center">
                 <Sparkles size={22} className="text-accent" aria-hidden="true" />
               </div>

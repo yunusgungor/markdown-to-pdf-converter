@@ -56,10 +56,10 @@ const Header: React.FC<HeaderProps> = ({
   const busy = status.status !== AppStatus.IDLE;
 
   return (
-    <header className="no-print flex h-14 shrink-0 items-center justify-between gap-4 border-b-2 border-ink bg-paper px-4 transition-colors duration-300">
+    <header className="no-print flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-paper-2 px-4 transition-colors duration-300">
       <div className="flex min-w-0 items-center gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center bg-ink text-paper">
+          <div className="flex h-8 w-8 items-center justify-center rounded-control bg-ink text-inverse">
             <Layers size={18} aria-hidden="true" />
           </div>
           <div className="hidden min-w-0 sm:block">
@@ -67,9 +67,9 @@ const Header: React.FC<HeaderProps> = ({
               value={title}
               onChange={(e) => onTitleChange(e.target.value)}
               aria-label="Döküman başlığı"
-              className="w-full min-w-0 truncate border-0 bg-transparent px-0 font-display text-[15px] font-bold leading-tight tracking-[-0.02em] text-ink focus:outline-none focus-visible:underline focus-visible:decoration-accent focus-visible:underline-offset-4"
+              className="w-full min-w-0 truncate rounded-[4px] border-0 bg-transparent px-0 font-display text-[15px] font-semibold leading-tight tracking-[-0.02em] text-ink focus:outline-none focus-visible:underline focus-visible:decoration-accent focus-visible:underline-offset-4"
             />
-            <span className="code mt-0.5 block text-[10px] leading-none text-muted">
+            <span className="code mt-0.5 block text-[10.5px] leading-none text-muted">
               A4 · 300 DPI
             </span>
           </div>

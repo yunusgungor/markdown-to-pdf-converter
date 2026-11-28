@@ -1,0 +1,18 @@
+[
+ {
+  "scope": "app",
+  "theme": "custom (calm product)",
+  "redesign": "full",
+  "shape": "app screen",
+  "axes": "light/neutral-cool/single-blue",
+  "hero": "none (app shell)",
+  "nav": "flat bar + icon rail",
+  "footer": "status strip",
+  "imagery": "none",
+  "signature": "the A4 sheet floating on soft elevation",
+  "sections": "header, rail, source, sheet, status",
+  "prompt": "daha modern bir görünüm olsun",
+  "date": "2026-11-28",
+  "mode": "build"
+ }
+]

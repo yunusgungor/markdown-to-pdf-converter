@@ -21,7 +21,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   onClearContent,
 }) => {
   return (
-    <div className="no-print z-20 flex w-14 shrink-0 flex-col items-center gap-4 border-r-2 border-ink bg-paper py-4 transition-colors duration-300">
+    <div className="no-print z-20 flex w-14 shrink-0 flex-col items-center gap-4 border-r border-line bg-paper-2 py-4 transition-colors duration-300">
       <div className="flex flex-col gap-2">
         <button
           onClick={() => {
@@ -46,7 +46,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      <div className="h-px w-6 bg-rule" />
+      <div className="h-px w-6 bg-line" />
 
       <div className="flex flex-col gap-2">
         <button
@@ -62,7 +62,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           onClick={onClearContent}
           aria-label="İçeriği temizle"
           title="İçeriği temizle"
-          className="t-rail-btn hover:!border-danger hover:!text-danger"
+          className="t-rail-btn hover:!bg-[color-mix(in_oklab,var(--color-error)_10%,transparent)] hover:!text-danger"
         >
           <Trash2 size={18} aria-hidden="true" />
         </button>

@@ -26,7 +26,7 @@ const PresenceBar: React.FC<PresenceBarProps> = ({ peers, connected, synced }) =
 
   return (
     <div
-      className="flex items-center gap-3 border-2 border-ink bg-plate px-3 py-1.5 text-ink shadow-[4px_4px_0_var(--color-paper-3)]"
+      className="flex items-center gap-2.5 rounded-pill border border-line bg-plate px-3 py-1.5 text-ink shadow-e2"
       title={label}
     >
       <Users size={13} className="text-muted" aria-hidden="true" />

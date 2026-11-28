@@ -31,8 +31,8 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
     if (this.state.hasError) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-paper p-8">
-          <div className="plate max-w-md p-10 text-center">
-            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center border-2 border-danger">
+          <div className="panel max-w-md bg-plate p-10 text-center">
+            <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-panel border border-[color-mix(in_oklab,var(--color-error)_35%,transparent)] bg-[color-mix(in_oklab,var(--color-error)_8%,transparent)]">
               <svg
                 className="h-7 w-7 text-danger"
                 fill="none"
@@ -48,7 +48,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
                 />
               </svg>
             </div>
-            <h2 className="mb-3 font-display text-[19px] font-bold tracking-[-0.02em] text-ink">
+            <h2 className="mb-3 font-display text-[18px] font-semibold tracking-[-0.02em] text-ink">
               Bir hata oluştu
             </h2>
             <p className="mb-6 text-[13.5px] text-ink-2">

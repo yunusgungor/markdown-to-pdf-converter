@@ -83,7 +83,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-ink/50 p-4"
+      className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-ink/45 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ai-settings-title"
@@ -91,16 +91,16 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="plate w-full max-w-lg p-6">
+      <div className="panel w-full max-w-lg bg-plate p-6">
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center bg-ink text-paper">
+            <div className="flex h-8 w-8 items-center justify-center rounded-control bg-ink text-inverse">
               <KeyRound size={18} />
             </div>
             <div>
               <h2
                 id="ai-settings-title"
-                className="font-display text-[15px] font-bold tracking-[-0.02em] text-ink"
+                className="font-display text-[15px] font-semibold tracking-[-0.02em] text-ink"
               >
                 AI Sağlayıcısı
               </h2>
@@ -112,7 +112,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             onClick={onClose}
             aria-label="Ayarları kapat"
-            className="t-btn t-icon border-0 bg-transparent"
+            className="t-btn t-icon border-transparent bg-transparent shadow-none"
           >
             <X size={18} />
           </button>
