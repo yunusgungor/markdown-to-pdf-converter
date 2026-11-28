@@ -1,0 +1,7 @@
+# Project config layer (resolve_config.py layer 3 — project values WIN over
+# plugin defaults). Identity belongs here; the plugin's base config stays
+# neutral so run folders and record headers name THIS project.
+[core]
+project_name = "mdupdf"
+document_output_language = "English"
+communication_language = "Turkish"
