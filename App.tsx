@@ -47,10 +47,10 @@ import {
 
 const INITIAL_MD = ``;
 
-const ZOOM_MIN = 0.5;
+const ZOOM_MIN = 0.2;
 const ZOOM_MAX = 2;
 const clampZoom = (value: number) =>
-  Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 10) / 10));
+  Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 100) / 100));
 
 // localStorage throws in private mode / when the quota is full; persistence is a
 // convenience here, never a reason to crash the editor.
@@ -219,6 +219,25 @@ const App: React.FC = () => {
 
   const zoomIn = () => setZoom((z) => clampZoom(z + 0.1));
   const zoomOut = () => setZoom((z) => clampZoom(z - 0.1));
+
+  const fitToScreen = useCallback(() => {
+    const scroller = previewScrollRef.current;
+    if (!scroller) return;
+    const isSmall = window.innerWidth < 768;
+    const availableWidth = scroller.clientWidth - (isSmall ? 16 : 48);
+    const targetZoom = clampZoom(availableWidth / 794);
+    setZoom(targetZoom);
+  }, []);
+
+  // On mobile, auto-fit the A4 sheet whenever preview becomes visible or on mount
+  useEffect(() => {
+    if (!isEditorVisible && window.innerWidth < 768) {
+      const timer = setTimeout(() => {
+        fitToScreen();
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+  }, [isEditorVisible, fitToScreen]);
 
   // Ctrl/Cmd + scroll over the live preview zooms the paper instead of the page.
   // passive:false is mandatory — Chrome ignores preventDefault on passive wheel
@@ -549,7 +568,7 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <div
-        className={`flex h-screen min-h-screen flex-col overflow-hidden bg-paper transition-colors duration-300 ${isResizing ? 'is-resizing' : ''}`}
+        className={`flex h-screen h-[100dvh] min-h-screen min-h-[100dvh] flex-col overflow-hidden bg-paper transition-colors duration-300 ${isResizing ? 'is-resizing' : ''}`}
     >
       {/* Header Panel */}
       <Header
@@ -570,8 +589,8 @@ const App: React.FC = () => {
       />
 
       {/* Main Workspace */}
-      <main ref={containerRef} className="flex-1 flex overflow-hidden">
-        {/* Navigation Sidebar */}
+      <main ref={containerRef} className="flex-1 flex overflow-hidden relative pb-14 md:pb-0">
+        {/* Navigation Sidebar / Mobile Bottom Dock */}
         <Sidebar
           isEditorVisible={isEditorVisible}
           setIsEditorVisible={setIsEditorVisible}
@@ -581,11 +600,14 @@ const App: React.FC = () => {
             if (confirm('Tüm içeriği temizlemek istiyor musunuz?'))
               setMarkdown('');
           }}
+          onEnhance={handleEnhance}
+          onExportPdf={exportToPdf}
+          busy={status.status !== AppStatus.IDLE}
         />
 
         {/* Who else is in this room. Renders nothing for a local document. */}
         {collabConfigured && room && (
-          <div className="no-print absolute bottom-4 left-1/2 z-20 -translate-x-1/2">
+          <div className="no-print absolute bottom-16 md:bottom-4 left-1/2 z-20 -translate-x-1/2">
             <PresenceBar
               peers={peers}
               connected={collabStatus.connected}
@@ -629,7 +651,7 @@ const App: React.FC = () => {
         {isEditorVisible && (
           <div
             onMouseDown={() => setIsResizing(true)}
-            className={`resize-handle ${isResizing ? 'resizing' : ''}`}
+            className={`resize-handle hidden md:block ${isResizing ? 'resizing' : ''}`}
             role="separator"
             aria-orientation="vertical"
             aria-label="Editör genişliğini ayarla"
@@ -643,21 +665,33 @@ const App: React.FC = () => {
         )}
 
         {/* PDF Preview Area */}
-        <div className="preview-container relative flex flex-1 flex-col overflow-hidden transition-colors duration-300">
-          <div className="z-10 flex items-center justify-between border-b border-line bg-paper-2 px-4 py-2 transition-colors duration-300">
-            <div className="flex items-center gap-3">
+        <div
+          className={`preview-container relative flex-1 flex-col overflow-hidden transition-colors duration-300 ${
+            isEditorVisible ? 'hidden md:flex' : 'flex'
+          }`}
+        >
+          <div className="z-10 flex items-center justify-between border-b border-line bg-paper-2 px-3 sm:px-4 py-2 transition-colors duration-300">
+            <div className="flex items-center gap-2 sm:gap-3">
               <span className="t-label">A4 canlı render</span>
-              <span className="code text-[11px] text-muted">210 × 297 mm</span>
+              <span className="code text-[11px] text-muted hidden xs:inline">210 × 297 mm</span>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="t-label">300 DPI</span>
-              <div className="flex items-center overflow-hidden rounded-control border border-line">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <span className="t-label hidden sm:inline">300 DPI</span>
+              <div className="flex items-center overflow-hidden rounded-control border border-line bg-plate">
+                <button
+                  onClick={fitToScreen}
+                  title="Ekrana sığdır"
+                  aria-label="Ekrana sığdır"
+                  className="code text-[11px] px-2 py-1 border-r border-line text-muted hover:bg-paper-3 hover:text-ink transition-colors"
+                >
+                  Sığdır
+                </button>
                 <button
                   onClick={zoomOut}
                   disabled={zoom <= ZOOM_MIN}
                   title="Uzaklaştır (Ctrl/Alt + −, Ctrl + tekerlek)"
                   aria-label="Uzaklaştır"
-                  className="flex h-6 w-6 items-center justify-center text-muted hover:bg-paper-3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                  className="flex h-7 w-7 items-center justify-center text-muted hover:bg-paper-3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   <ZoomOut size={13} aria-hidden="true" />
                 </button>
@@ -665,7 +699,7 @@ const App: React.FC = () => {
                   onClick={() => setZoom(1)}
                   title="%100'e sıfırla (Ctrl/Alt + 0)"
                   aria-label="Yakınlaştırmayı sıfırla"
-                  className="code tabular w-12 border-x border-line text-center text-[11px] text-ink-2 hover:bg-paper-3"
+                  className="code tabular w-12 border-x border-line text-center text-[11px] text-ink-2 hover:bg-paper-3 py-1"
                 >
                   {Math.round(zoom * 100)}%
                 </button>
@@ -674,7 +708,7 @@ const App: React.FC = () => {
                   disabled={zoom >= ZOOM_MAX}
                   title="Yakınlaştır (Ctrl/Alt + +, Ctrl + tekerlek)"
                   aria-label="Yakınlaştır"
-                  className="flex h-6 w-6 items-center justify-center text-muted hover:bg-paper-3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                  className="flex h-7 w-7 items-center justify-center text-muted hover:bg-paper-3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   <ZoomIn size={13} aria-hidden="true" />
                 </button>
@@ -684,7 +718,7 @@ const App: React.FC = () => {
 
           <div
             ref={previewScrollRef}
-            className="flex-1 overflow-auto p-6 md:p-12 scroll-smooth"
+            className="flex-1 overflow-auto p-3 sm:p-6 md:p-12 scroll-smooth"
             onMouseUp={handlePreviewMouseUp}
           >
             <div className="mx-auto flex justify-center pb-20">
@@ -710,8 +744,8 @@ const App: React.FC = () => {
         />
       </div>
 
-      {/* Footer Info */}
-      <footer className="z-30 flex items-center justify-between border-t border-line bg-paper-2 px-4 py-2 transition-colors duration-300">
+      {/* Footer Info (Desktop) */}
+      <footer className="z-30 hidden md:flex items-center justify-between border-t border-line bg-paper-2 px-4 py-2 transition-colors duration-300">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <div

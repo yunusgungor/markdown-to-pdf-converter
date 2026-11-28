@@ -57,9 +57,9 @@ const markdownComponents = {
     return (
       <pre
         {...props}
-        className="my-5 overflow-x-auto whitespace-pre-wrap break-words border border-slate-200 bg-slate-50 px-5 py-4"
+        className="my-5 overflow-x-auto whitespace-pre-wrap break-words border border-line bg-paper-2 px-5 py-4 rounded-control"
       >
-        <code className="font-mono text-[13px] font-normal leading-relaxed text-slate-800">
+        <code className="font-mono text-[13px] font-normal leading-relaxed text-ink">
           {code}
         </code>
       </pre>
@@ -69,14 +69,14 @@ const markdownComponents = {
     return (
       <code
         {...props}
-        className={`${className ?? ''} bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] font-medium text-indigo-600`}
+        className={`${className ?? ''} bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] font-medium text-accent rounded-sm`}
       >
         {children}
       </code>
     );
   },
   table: ({ children }: any) => (
-    <div className="table-responsive my-6">
+    <div className="table-responsive my-6 overflow-x-auto">
       <table className="min-w-full">{children}</table>
     </div>
   ),
@@ -85,10 +85,10 @@ const markdownComponents = {
       <img
         src={DOMPurify.sanitize(src || '')}
         alt={DOMPurify.sanitize(alt || '')}
-        className="shadow-md border border-slate-100"
+        className="shadow-e2 border border-line rounded-control max-w-full h-auto"
       />
       {alt && (
-        <span className="text-[10px] text-slate-400 mt-2 font-medium italic">
+        <span className="text-[11px] text-muted mt-2 font-medium italic">
           {DOMPurify.sanitize(alt || '')}
         </span>
       )}
@@ -100,16 +100,16 @@ const Preview = forwardRef<HTMLDivElement, PreviewProps>(
   ({ sections, isExport = false, className = '', zoom = 1 }, ref) => {
     const annotationStyles =
       '[&_mark]:bg-amber-200 [&_mark]:px-0.5 [&_mark]:rounded-sm [&_mark]:text-slate-900 ' +
-      '[&_u]:underline [&_u]:decoration-2 [&_u]:decoration-indigo-600 [&_u]:underline-offset-4 ' +
-      '[&_sup.note-ref]:mx-0.5 [&_sup.note-ref]:rounded [&_sup.note-ref]:bg-indigo-100 ' +
+      '[&_u]:underline [&_u]:decoration-2 [&_u]:decoration-accent [&_u]:underline-offset-4 ' +
+      '[&_sup.note-ref]:mx-0.5 [&_sup.note-ref]:rounded [&_sup.note-ref]:bg-accent-soft ' +
       '[&_sup.note-ref]:px-1 [&_sup.note-ref]:py-0.5 [&_sup.note-ref]:text-[0.65em] ' +
-      '[&_sup.note-ref]:font-black [&_sup.note-ref]:text-indigo-700';
+      '[&_sup.note-ref]:font-black [&_sup.note-ref]:text-accent';
 
     // The sheet stays white in both modes: it is the paper being produced, and
     // the tool's surfaces are what darken around it.
     const containerClassName = isExport
-      ? `bg-white w-[210mm] max-w-[210mm] min-h-[297mm] px-[15mm] py-[20mm] text-slate-800 break-words prose-pdf ${annotationStyles}`
-      : `bg-white w-full max-w-[800px] min-h-[1123px] paper-shadow px-[15mm] py-[20mm] md:px-[22mm] md:py-[25mm] text-slate-800 break-words prose-pdf origin-top ${annotationStyles} ${className}`;
+      ? `bg-plate w-[210mm] max-w-[210mm] min-h-[297mm] px-[15mm] py-[20mm] text-ink break-words prose-pdf ${annotationStyles}`
+      : `bg-plate w-[794px] min-h-[1123px] shrink-0 paper-shadow px-8 py-10 sm:px-[15mm] sm:py-[20mm] md:px-[22mm] md:py-[25mm] text-ink break-words prose-pdf origin-top ${annotationStyles} ${className}`;
 
     return (
       <div

@@ -25,6 +25,23 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+.scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+    display: none;
+}
+
+.safe-bottom {
+    padding-bottom: max(var(--space-xs), env(safe-area-inset-bottom));
+}
+
+.safe-top {
+    padding-top: max(var(--space-2xs), env(safe-area-inset-top));
+}
+
+@layer components {
 /* --- Surfaces -------------------------------------------------------------- */
 
 /* A panel: one hairline, one radius, one soft elevation. */
@@ -45,7 +62,7 @@ body {
     height: 32px;
     padding: 0 var(--space-sm);
     border: var(--rule-hair) solid var(--color-line-strong);
-    background-color: var(--color-plate);
+    background-color: var(--color-paper-2);
     color: var(--color-ink);
     font-family: var(--font-body);
     font-size: var(--text-sm);
@@ -125,9 +142,9 @@ body {
 }
 
 .t-rail-btn[aria-pressed='true'] {
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-paper-3);
     color: var(--color-accent);
-    border-color: color-mix(in oklab, var(--color-accent) 22%, transparent);
+    border-color: var(--color-accent);
 }
 
 /* A label: body face, one step smaller, sentence case, untracked. */
@@ -173,6 +190,7 @@ body {
     outline: 2px solid var(--color-focus);
     outline-offset: 1px;
     border-color: transparent;
+}
 }
 
 /* PDF Export Optimization */
@@ -420,8 +438,8 @@ body {
         overflow: visible !important;
         position: static !important;
         width: 100% !important;
-        background-color: var(--color-plate) !important;
-        color: var(--sheet-ink-strong) !important;
+        background-color: var(--color-print-paper) !important;
+        color: var(--color-print-text) !important;
         margin: 0 !important;
         box-shadow: none !important;
         /* BOX SIZING IS CRITICAL FOR TABLES */

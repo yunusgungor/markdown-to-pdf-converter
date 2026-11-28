@@ -48,6 +48,8 @@
 
   --color-error: oklch(53% 0.18 27);
   --color-success: oklch(52% 0.12 152);
+  --color-print-paper: oklch(100% 0 0);
+  --color-print-text: oklch(18% 0.02 260);
 
   /* --- Type ------------------------------------------------------------- */
   --font-display: "Geist", ui-sans-serif, sans-serif;
@@ -112,6 +114,8 @@ html.dark {
   --color-accent-soft: oklch(30% 0.055 258);
   --color-accent-ink: oklch(17% 0.006 255);
   --color-focus: oklch(74% 0.14 258);
+  --color-print-paper: oklch(100% 0 0);
+  --color-print-text: oklch(18% 0.02 260);
 
   --shadow-1: 0 1px 2px oklch(0% 0 0 / 0.5);
   --shadow-2: 0 1px 2px oklch(0% 0 0 / 0.45), 0 4px 12px -2px oklch(0% 0 0 / 0.5);
