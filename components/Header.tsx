@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Layers,
-  Check,
   PanelLeftClose,
   PanelLeft,
   Moon,
@@ -54,62 +53,97 @@ const Header: React.FC<HeaderProps> = ({
   onShare,
   isShared,
 }) => {
+  const busy = status.status !== AppStatus.IDLE;
+
   return (
-    <header className="no-print bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-3.5 flex items-center justify-between z-30 shadow-sm transition-colors duration-300">
-      <div className="flex items-center gap-5">
+    <header className="no-print flex h-14 shrink-0 items-center justify-between gap-4 border-b-2 border-ink bg-paper px-4 transition-colors duration-300">
+      <div className="flex min-w-0 items-center gap-4">
         <div className="flex items-center gap-3">
-          <div className="bg-indigo-600 p-2.5 rounded-xl text-white shadow-lg shadow-indigo-100 dark:shadow-none">
-            <Layers size={22} />
+          <div className="flex h-8 w-8 items-center justify-center bg-ink text-paper">
+            <Layers size={18} aria-hidden="true" />
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden min-w-0 sm:block">
             <input
               value={title}
               onChange={(e) => onTitleChange(e.target.value)}
               aria-label="Döküman başlığı"
-              className="font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 rounded px-1 transition-all bg-transparent text-lg"
+              className="w-full min-w-0 truncate border-0 bg-transparent px-0 font-display text-[15px] font-bold leading-tight tracking-[-0.02em] text-ink focus:outline-none focus-visible:underline focus-visible:decoration-accent focus-visible:underline-offset-4"
             />
-            <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
-              <Check size={11} className="text-indigo-500" />
-              Vektörel Motor & AI Aktif
-            </div>
+            <span className="code mt-0.5 block text-[10px] leading-none text-muted">
+              A4 · 300 DPI
+            </span>
           </div>
         </div>
 
         <button
           onClick={onToggleEditor}
-          aria-label={isEditorVisible ? 'Editörü kapat, tam önizleme moduna geç' : 'Editörü aç, bölünmüş görünüm moduna geç'}
-          className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest px-4 py-2 rounded-full transition-all border ${isEditorVisible ? 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750' : 'bg-indigo-600 text-white border-indigo-600 shadow-md'}`}
+          aria-pressed={isEditorVisible}
+          aria-label={
+            isEditorVisible
+              ? 'Editörü kapat, tam önizleme moduna geç'
+              : 'Editörü aç, bölünmüş görünüm moduna geç'
+          }
+          className="t-btn hidden text-[13px] md:inline-flex"
         >
           {isEditorVisible ? (
-            <PanelLeftClose size={14} />
+            <PanelLeftClose size={15} aria-hidden="true" />
           ) : (
-            <PanelLeft size={14} />
+            <PanelLeft size={15} aria-hidden="true" />
           )}
-          {isEditorVisible ? 'Odak Modu' : 'Editörü Göster'}
+          {isEditorVisible ? 'Odak modu' : 'Editör'}
         </button>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {canCollab && (
           <button
             onClick={onShare}
-            aria-label={isShared ? 'Paylaşım bağlantısını kopyala' : 'Belgeyi paylaş, canlı ortak düzenleme aç'}
-            title={isShared ? 'Canlı düzenleme açık — bağlantıyı kopyala' : 'Belgeyi paylaş (canlı ortak düzenleme)'}
-            className={`p-2.5 rounded-xl border transition-all shadow-sm flex items-center gap-2 text-sm font-bold ${isShared ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'}`}
+            aria-label={
+              isShared
+                ? 'Paylaşım bağlantısını kopyala'
+                : 'Belgeyi paylaş, canlı ortak düzenleme aç'
+            }
+            title={
+              isShared
+                ? 'Canlı düzenleme açık, bağlantıyı kopyala'
+                : 'Belgeyi paylaş (canlı ortak düzenleme)'
+            }
+            className={`t-btn t-icon ${isShared ? 'text-accent' : ''}`}
+            style={
+              isShared
+                ? {
+                    borderColor: 'var(--color-accent)',
+                    background: 'var(--color-accent-soft)',
+                  }
+                : undefined
+            }
           >
-            {isShared ? <CheckCheck size={20} /> : <Share2 size={20} />}
+            {isShared ? (
+              <CheckCheck size={17} aria-hidden="true" />
+            ) : (
+              <Share2 size={17} aria-hidden="true" />
+            )}
           </button>
         )}
 
         <button
           onClick={onOpenSettings}
           aria-label="AI sağlayıcı ayarları"
-          title={hasApiKey ? 'AI sağlayıcısı (anahtar tanımlı)' : 'AI sağlayıcısı — anahtar gerekli'}
-          className="relative p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750 transition-all shadow-sm"
+          title={
+            hasApiKey
+              ? 'AI sağlayıcısı (anahtar tanımlı)'
+              : 'AI sağlayıcısı, anahtar gerekli'
+          }
+          className="t-btn t-icon relative"
         >
-          <KeyRound size={20} />
+          <KeyRound size={17} aria-hidden="true" />
           <span
-            className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${hasApiKey ? 'bg-emerald-500' : 'bg-amber-500'}`}
+            className="absolute right-1 top-1 h-1.5 w-1.5"
+            style={{
+              background: hasApiKey
+                ? 'var(--color-success)'
+                : 'var(--color-accent)',
+            }}
             aria-hidden="true"
           />
         </button>
@@ -117,37 +151,44 @@ const Header: React.FC<HeaderProps> = ({
         <button
           onClick={onThemeToggle}
           title={theme === Theme.LIGHT ? 'Karanlık moda geç' : 'Aydınlık moda geç'}
-          aria-label={theme === Theme.LIGHT ? 'Karanlık moda geç' : 'Aydınlık moda geç'}
-          className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750 transition-all shadow-sm"
+          aria-label={
+            theme === Theme.LIGHT ? 'Karanlık moda geç' : 'Aydınlık moda geç'
+          }
+          className="t-btn t-icon"
         >
-          {theme === Theme.LIGHT ? <Moon size={20} /> : <Sun size={20} />}
+          {theme === Theme.LIGHT ? (
+            <Moon size={17} aria-hidden="true" />
+          ) : (
+            <Sun size={17} aria-hidden="true" />
+          )}
         </button>
 
         <button
           onClick={onEnhance}
-          disabled={status.status !== AppStatus.IDLE}
+          disabled={busy}
           aria-label="AI ile içeriği iyileştir"
-          className="group relative bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 disabled:opacity-50"
+          className="t-btn hidden text-[13px] sm:inline-flex"
         >
-          <Sparkles
-            size={18}
-            className="text-indigo-500 group-hover:animate-pulse"
-          />
-          AI İyileştir
+          <Sparkles size={15} aria-hidden="true" />
+          AI iyileştir
         </button>
 
         <button
           onClick={onExportPdf}
-          disabled={status.status !== AppStatus.IDLE}
-          aria-label={status.status === AppStatus.EXPORTING ? 'PDF dışa aktarılıyor, lütfen bekleyin' : 'PDF olarak kaydet'}
-          className="bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 shadow-lg active:scale-95 disabled:opacity-50"
+          disabled={busy}
+          aria-label={
+            status.status === AppStatus.EXPORTING
+              ? 'PDF dışa aktarılıyor, lütfen bekleyin'
+              : 'PDF olarak kaydet'
+          }
+          className="t-btn t-btn--primary text-[13px]"
         >
           {status.status === AppStatus.EXPORTING ? (
-            <Loader2 className="animate-spin" size={18} />
+            <Loader2 className="animate-spin" size={15} aria-hidden="true" />
           ) : (
-            <Download size={18} />
+            <Download size={15} aria-hidden="true" />
           )}
-          PDF Kaydet
+          PDF kaydet
         </button>
       </div>
     </header>

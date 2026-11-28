@@ -9,9 +9,9 @@ interface PresenceBarProps {
 }
 
 /**
- * Who else is in this document. A dot per editor, coloured by their awareness
- * state; the local editor is marked with a ring. Nothing here writes to the
- * document, so it cannot affect the E-003 convergence contract.
+ * Who else is in this document: a plate with initials in squares, the sync
+ * state read out as a word. Nothing here writes to the document, so it cannot
+ * affect the E-003 convergence contract.
  */
 const PresenceBar: React.FC<PresenceBarProps> = ({ peers, connected, synced }) => {
   if (peers.length === 0) return null;
@@ -19,33 +19,30 @@ const PresenceBar: React.FC<PresenceBarProps> = ({ peers, connected, synced }) =
   const label = !connected
     ? 'Bağlantı yok'
     : !synced
-      ? 'Eşitleniyor...'
+      ? 'Eşitleniyor…'
       : peers.length > 1
         ? `${peers.length} kişi düzenliyor`
         : 'Tek başına düzenliyorsun';
 
   return (
     <div
-      className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+      className="flex items-center gap-3 border-2 border-ink bg-plate px-3 py-1.5 text-ink shadow-[4px_4px_0_var(--color-paper-3)]"
       title={label}
     >
-      <span
-        className={`w-1.5 h-1.5 rounded-full ${connected ? (synced ? 'bg-emerald-500' : 'bg-amber-400 animate-pulse') : 'bg-slate-400'}`}
-        aria-hidden="true"
-      />
-      <Users size={13} className="text-slate-400 dark:text-slate-500" aria-hidden="true" />
-      <div className="flex items-center -space-x-1.5" aria-hidden="true">
+      <Users size={13} className="text-muted" aria-hidden="true" />
+      <span className="t-label">{label}</span>
+      <div className="flex items-center gap-1" aria-hidden="true">
         {peers.slice(0, 5).map((peer) => (
           <span
             key={peer.clientId}
-            className="w-5 h-5 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[9px] font-black text-white"
+            className="flex h-5 w-5 items-center justify-center font-mono text-[10px] font-medium text-white"
             style={{ backgroundColor: peer.color }}
           >
             {peer.name.replace(/^Gezgin-/, '').slice(0, 2)}
           </span>
         ))}
         {peers.length > 5 && (
-          <span className="w-5 h-5 rounded-full border-2 border-white dark:border-slate-900 bg-slate-500 text-[9px] font-black text-white flex items-center justify-center">
+          <span className="flex h-5 w-5 items-center justify-center bg-ink font-mono text-[10px] font-medium text-paper">
             +{peers.length - 5}
           </span>
         )}

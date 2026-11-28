@@ -30,14 +30,15 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
   render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-8">
-          <div className="bg-white dark:bg-slate-900 p-10 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-md text-center">
-            <div className="bg-red-100 dark:bg-red-900/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+        <div className="flex min-h-screen items-center justify-center bg-paper p-8">
+          <div className="plate max-w-md p-10 text-center">
+            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center border-2 border-danger">
               <svg
-                className="w-8 h-8 text-red-600 dark:text-red-400"
+                className="h-7 w-7 text-danger"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -47,17 +48,14 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
                 />
               </svg>
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-3">
-              Bir Hata Oluştu
+            <h2 className="mb-3 font-display text-[19px] font-bold tracking-[-0.02em] text-ink">
+              Bir hata oluştu
             </h2>
-            <p className="text-slate-600 dark:text-slate-400 text-sm mb-6">
+            <p className="mb-6 text-[13.5px] text-ink-2">
               {this.state.error?.message || 'Bilinmeyen bir hata oluştu. Lütfen tekrar deneyin.'}
             </p>
-            <button
-              onClick={this.handleReset}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-200 dark:shadow-none"
-            >
-              Tekrar Dene
+            <button onClick={this.handleReset} className="t-btn t-btn--primary">
+              Tekrar dene
             </button>
           </div>
         </div>

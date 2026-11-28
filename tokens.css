@@ -1,0 +1,49 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(96% 0.009 82); --color-paper-2: oklch(92% 0.012 82); --color-paper-3: oklch(87.5% 0.014 80);
+  --color-plate: oklch(99.5% 0.003 82);
+  --color-ink: oklch(16% 0.006 60); --color-ink-2: oklch(27% 0.006 60); --color-muted: oklch(46% 0.01 60);
+  --color-rule: oklch(81% 0.012 80);
+  --color-accent: oklch(53% 0.15 38); --color-accent-soft: oklch(91% 0.035 45); --color-accent-ink: oklch(99.5% 0.003 82); --color-focus: oklch(50% 0.16 38);
+  --font-display: "Syne", ui-sans-serif, sans-serif; --font-body: "Onest", ui-sans-serif, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  /* Text that sits on a plate. The plate stays white in both colourways, so
+   * this never flips with the theme. */
+  --color-on-plate: oklch(16% 0.006 60); --color-on-plate-muted: oklch(46% 0.01 60);
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --rule-bar: 2px;
+  --shadow-card: 14px 14px 0 var(--color-paper-3); --shadow-card-hover: 14px 14px 0 var(--color-ink);
+  --tracking-display: -0.025em; --display-weight: 700;
+}
+
+/* Terrazzo · black colourway. The plate stays white on purpose: the A4 sheet is
+ * the paper being printed, so the tool's surfaces darken around it, not it. */
+html.dark {
+  color-scheme: dark;
+  --color-paper: oklch(14% 0.005 60); --color-paper-2: oklch(18% 0.006 60); --color-paper-3: oklch(23% 0.007 60);
+  --color-plate: oklch(99.5% 0.003 82);
+  --color-ink: oklch(96% 0.01 80); --color-ink-2: oklch(86% 0.008 80); --color-muted: oklch(66% 0.01 60);
+  --color-rule: oklch(31% 0.008 60);
+  --color-accent: oklch(68% 0.14 40); --color-accent-soft: oklch(28% 0.05 45); --color-accent-ink: oklch(14% 0.005 60); --color-focus: oklch(72% 0.14 40);
+  --shadow-card: 14px 14px 0 oklch(10% 0.005 60);
+  --shadow-card-hover: 14px 14px 0 var(--color-accent);
+}
+html.dark body { background: var(--color-paper); color: var(--color-ink); }
+
+/* The sheet: the A4 page is the artefact being produced, so its palette is
+ * fixed in both UI modes and never follows the tool's dark colourway. */
+:root {
+  --sheet-ink: oklch(27.9% 0.0368 260); --sheet-ink-strong: oklch(20.8% 0.0398 265.8);
+  --sheet-deep: oklch(29.2% 0.0609 267.1);
+  --sheet-muted: oklch(55.4% 0.0407 257.4); --sheet-quote-ink: oklch(44.6% 0.0374 257.3);
+  --sheet-rule: oklch(92.9% 0.0126 255.5); --sheet-wash: oklch(98.4% 0.0034 247.9);
+  --sheet-code-bg: oklch(96.8% 0.0069 247.9);
+  --sheet-code-ink: oklch(45.7% 0.2146 277); --sheet-accent: oklch(58.5% 0.2041 277.1);
+}

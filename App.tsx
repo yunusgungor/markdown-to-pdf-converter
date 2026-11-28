@@ -549,7 +549,7 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <div
-        className={`min-h-screen flex flex-col h-screen overflow-hidden bg-white dark:bg-slate-950 transition-colors duration-300 ${isResizing ? 'is-resizing' : ''}`}
+        className={`flex h-screen min-h-screen flex-col overflow-hidden bg-paper transition-colors duration-300 ${isResizing ? 'is-resizing' : ''}`}
     >
       {/* Header Panel */}
       <Header
@@ -585,7 +585,7 @@ const App: React.FC = () => {
 
         {/* Who else is in this room. Renders nothing for a local document. */}
         {collabConfigured && room && (
-          <div className="no-print absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
+          <div className="no-print absolute bottom-4 left-1/2 z-20 -translate-x-1/2">
             <PresenceBar
               peers={peers}
               connected={collabStatus.connected}
@@ -629,42 +629,43 @@ const App: React.FC = () => {
         {isEditorVisible && (
           <div
             onMouseDown={() => setIsResizing(true)}
-            className={`resize-handle ${isResizing ? 'resizing' : ''} dark:bg-slate-800 dark:hover:bg-indigo-500`}
+            className={`resize-handle ${isResizing ? 'resizing' : ''}`}
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Editör genişliğini ayarla"
           >
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col gap-1.5 opacity-20 dark:opacity-40 group-hover:opacity-100">
-              <div className="w-1 h-1 bg-slate-400 dark:bg-slate-500 rounded-full"></div>
-              <div className="w-1 h-1 bg-slate-400 dark:bg-slate-500 rounded-full"></div>
-              <div className="w-1 h-1 bg-slate-400 dark:bg-slate-500 rounded-full"></div>
+            <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-1 opacity-40">
+              <div className="h-1 w-1 bg-muted" />
+              <div className="h-1 w-1 bg-muted" />
+              <div className="h-1 w-1 bg-muted" />
             </div>
           </div>
         )}
 
         {/* PDF Preview Area */}
-        <div className="flex-1 flex flex-col bg-slate-100 dark:bg-slate-950 overflow-hidden relative preview-container text-slate-300 dark:text-slate-800 transition-colors duration-300">
-          <div className="bg-white/70 dark:bg-slate-900/70 backdrop-blur-md px-6 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between z-10 shadow-sm transition-colors duration-300">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-sm"></div>
-              <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
-                A4 Canlı Render
-              </span>
+        <div className="preview-container relative flex flex-1 flex-col overflow-hidden transition-colors duration-300">
+          <div className="z-10 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-1.5 transition-colors duration-300">
+            <div className="flex items-center gap-3">
+              <span className="t-label">A4 canlı render</span>
+              <span className="code text-[11px] text-muted">210 × 297 mm</span>
             </div>
-            <div className="flex items-center gap-4 text-[10px] text-slate-400 dark:text-slate-500 font-bold">
-              <span className="italic">Çözünürlük: 300 DPI</span>
-              <div className="flex items-center gap-1">
+            <div className="flex items-center gap-3">
+              <span className="t-label">300 DPI</span>
+              <div className="flex items-center border border-rule">
                 <button
                   onClick={zoomOut}
                   disabled={zoom <= ZOOM_MIN}
                   title="Uzaklaştır (Ctrl/Alt + −, Ctrl + tekerlek)"
                   aria-label="Uzaklaştır"
-                  className="p-1 rounded hover:text-indigo-600 dark:hover:text-indigo-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="flex h-6 w-6 items-center justify-center text-muted hover:bg-paper-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                 >
-                  <ZoomOut size={14} />
+                  <ZoomOut size={13} aria-hidden="true" />
                 </button>
                 <button
                   onClick={() => setZoom(1)}
                   title="%100'e sıfırla (Ctrl/Alt + 0)"
                   aria-label="Yakınlaştırmayı sıfırla"
-                  className="w-11 text-center tabular-nums hover:text-indigo-600 dark:hover:text-indigo-400"
+                  className="code w-12 border-x border-rule text-center text-[11px] text-ink-2 hover:bg-paper-2"
                 >
                   {Math.round(zoom * 100)}%
                 </button>
@@ -673,9 +674,9 @@ const App: React.FC = () => {
                   disabled={zoom >= ZOOM_MAX}
                   title="Yakınlaştır (Ctrl/Alt + +, Ctrl + tekerlek)"
                   aria-label="Yakınlaştır"
-                  className="p-1 rounded hover:text-indigo-600 dark:hover:text-indigo-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="flex h-6 w-6 items-center justify-center text-muted hover:bg-paper-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                 >
-                  <ZoomIn size={14} />
+                  <ZoomIn size={13} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -690,7 +691,7 @@ const App: React.FC = () => {
               <Preview
                 ref={previewRef}
                 sections={markdownSections}
-                className="paper-shadow origin-top transition-all hover:shadow-2xl"
+                className="paper-shadow origin-top transition-shadow"
                 zoom={zoom}
               />
             </div>
@@ -710,43 +711,40 @@ const App: React.FC = () => {
       </div>
 
       {/* Footer Info */}
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-6 py-2 flex items-center justify-between text-[11px] font-bold text-slate-400 dark:text-slate-500 z-30 transition-colors duration-300">
-        <div className="flex items-center gap-6">
+      <footer className="z-30 flex items-center justify-between border-t-2 border-ink bg-paper px-4 py-1.5 transition-colors duration-300">
+        <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <div
-              className={`w-2 h-2 rounded-full ${
+              className={`h-1.5 w-1.5 ${
                 status.status === AppStatus.IDLE
-                  ? 'bg-emerald-500'
+                  ? 'bg-[var(--color-success)]'
                   : status.status === AppStatus.ERROR
-                    ? 'bg-red-500'
-                    : 'bg-indigo-600 animate-pulse'
+                    ? 'bg-danger'
+                    : 'bg-accent'
               }`}
               aria-hidden="true"
             ></div>
             <span
-              className={`uppercase tracking-tight ${status.status === AppStatus.ERROR ? 'text-red-600 dark:text-red-400' : 'text-slate-600 dark:text-slate-400'}`}
+              className={`text-[12px] font-medium ${status.status === AppStatus.ERROR ? 'text-danger' : 'text-ink-2'}`}
               aria-live="polite"
             >
-              {status.message || 'Sistem Hazır'}
+              {status.message || 'Hazır'}
             </span>
           </div>
-          <div className="h-3 w-px bg-slate-200 dark:bg-slate-800"></div>
-          <div className="flex gap-4 opacity-50 uppercase tracking-tighter">
-            <span>Satır: {markdown.split('\n').length}</span>
+          <div className="h-3 w-px bg-rule" />
+          <div className="code flex gap-4 text-[11px] text-muted">
+            <span>{markdown.split('\n').length} satır</span>
             <span>
-              Kelime:{' '}
-              {markdown.trim() ? markdown.trim().split(/\s+/).length : 0}
+              {markdown.trim() ? markdown.trim().split(/\s+/).length : 0} kelime
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-5 text-slate-400 dark:text-slate-600">
-          <span className="flex items-center gap-1.5 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-help">
-            <Info size={13} /> Destek
+        <div className="flex items-center gap-4 text-muted">
+          <span className="flex cursor-help items-center gap-1.5 text-[12px] hover:text-ink">
+            <Info size={12} aria-hidden="true" /> Destek
           </span>
-          <span className="text-slate-100 dark:text-slate-800">|</span>
-          <span className="text-slate-400 dark:text-slate-500 font-black tracking-widest uppercase">
-            Motor V5.2 DX
-          </span>
+          <span className="h-3 w-px bg-rule" />
+          <span className="code text-[11px]">V5.2</span>
         </div>
       </footer>
 
@@ -786,21 +784,23 @@ const App: React.FC = () => {
       {/* Processing Overlay */}
       {(status.status === AppStatus.PROCESSING ||
         status.status === AppStatus.EXPORTING) && (
-        <div className="no-print fixed inset-0 bg-slate-900/10 dark:bg-slate-950/40 backdrop-blur-[6px] z-[100] flex items-center justify-center animate-in fade-in zoom-in duration-300">
-          <div className="bg-white dark:bg-slate-900 p-14 rounded-[4rem] shadow-2xl border border-white dark:border-slate-800 flex flex-col items-center gap-8 text-center max-w-sm">
-            <div className="relative">
-              <div className="w-24 h-24 border-[6px] border-slate-100 dark:border-slate-800 border-t-indigo-600 rounded-full animate-spin"></div>
+        <div
+          className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-ink/20"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="plate flex max-w-sm flex-col items-center gap-5 p-8 text-center">
+            <div className="relative h-16 w-16">
+              <div className="h-16 w-16 animate-spin border-4 border-rule border-t-accent" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <Sparkles size={32} className="text-indigo-600 animate-pulse" />
+                <Sparkles size={22} className="text-accent" aria-hidden="true" />
               </div>
             </div>
             <div>
-              <h3 className="text-slate-900 dark:text-slate-100 font-extrabold text-2xl tracking-tighter leading-none">
+              <h3 className="font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
                 {status.message}
               </h3>
-              <p className="text-slate-400 dark:text-slate-500 text-sm mt-3 font-semibold uppercase tracking-widest opacity-60">
-                Lütfen bekleyin...
-              </p>
+              <p className="t-label mt-2 block">Lütfen bekleyin…</p>
             </div>
           </div>
         </div>

@@ -67,12 +67,11 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
     void handleFiles(e.dataTransfer.files);
   };
 
-  const fieldClass =
-    'w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+  const fieldClass = 't-input pl-9';
 
   return (
     <div
-      className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-[3px] p-4"
+      className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-ink/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-title"
@@ -80,18 +79,18 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
     >
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+      <div className="plate w-full max-w-lg p-6">
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className="bg-indigo-600 p-2 rounded-xl text-white">
+            <div className="flex h-8 w-8 items-center justify-center bg-ink text-paper">
               <Upload size={18} />
             </div>
             <div>
-              <h2 id="import-title" className="font-bold text-slate-900 dark:text-slate-100">
+              <h2 id="import-title" className="font-display text-[15px] font-bold tracking-[-0.02em] text-ink">
                 İçerik İçe Aktar
               </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Blog yazısı, PDF veya Markdown — bağlantı ya da dosya olarak.
+              <p className="t-label mt-0.5 block">
+                Bağlantı ya da dosya olarak: blog yazısı, PDF veya Markdown.
               </p>
             </div>
           </div>
@@ -99,7 +98,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
             onClick={onClose}
             disabled={Boolean(busy)}
             aria-label="İçe aktarmayı kapat"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+            className="t-btn t-icon border-0 bg-transparent"
           >
             <X size={18} />
           </button>
@@ -107,13 +106,13 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
 
         <form onSubmit={handleUrl} className="space-y-2">
           <label className="block">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="t-label mb-1.5 block">
               Bağlantıdan
             </span>
             <div className="relative">
               <Link2
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
               />
               <input
                 ref={urlInputRef}
@@ -129,7 +128,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
           <button
             type="submit"
             disabled={!url.trim() || Boolean(busy)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500 disabled:opacity-50"
+            className="t-btn t-btn--primary w-full"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Globe size={16} />}
             {busy ?? 'Bağlantıyı getir'}
@@ -137,27 +136,27 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
         </form>
 
         <div className="flex items-center gap-3 my-5">
-          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <div className="h-px flex-1 bg-rule" />
+          <span className="t-label">
             veya
           </span>
-          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          <div className="h-px flex-1 bg-rule" />
         </div>
 
         <div
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
-          className="rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 px-4 py-6 text-center"
+          className="border-2 border-dashed border-rule px-4 py-6 text-center"
         >
-          <FileText size={22} className="mx-auto text-slate-400 mb-2" />
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+          <FileText size={22} className="mx-auto mb-2 text-muted" />
+          <p className="mb-3 text-[13px] text-muted">
             PDF, Markdown veya metin dosyasını buraya bırakın
           </p>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={Boolean(busy)}
-            className="px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+            className="t-btn"
           >
             {busy ?? 'Dosya seç'}
           </button>
@@ -173,17 +172,17 @@ const ImportModal: React.FC<ImportModalProps> = ({ onImported, onClose }) => {
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 text-xs font-semibold rounded-lg px-3 py-2 bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400"
+            className="mt-4 flex items-start gap-2 rounded-none border-l-2 border-danger bg-paper-2 px-3 py-2 text-[13px] font-medium text-danger"
           >
             <AlertCircle size={14} className="mt-0.5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <p className="mt-4 text-[10px] leading-relaxed text-slate-400 dark:text-slate-500">
+        <p className="mt-4 text-[12px] leading-relaxed text-muted">
           Bazı siteler tarayıcıdan okumayı engeller; bu durumda sayfa genel bir
-          okuyucu servisi (r.jina.ai) üzerinden getirilir — yani bağlantı tarayıcınızdan
-          çıkar. Taranmış (görsel) PDF’lerde metin çıkarılamaz.
+          okuyucu servisi (r.jina.ai) üzerinden getirilir; yani bağlantı
+          tarayıcınızdan çıkar. Taranmış (görsel) PDF’lerde metin çıkarılamaz.
         </p>
       </div>
     </div>

@@ -57,7 +57,7 @@ const markdownComponents = {
     return (
       <pre
         {...props}
-        className="my-5 overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 px-5 py-4"
+        className="my-5 overflow-x-auto whitespace-pre-wrap break-words border border-slate-200 bg-slate-50 px-5 py-4"
       >
         <code className="font-mono text-[13px] font-normal leading-relaxed text-slate-800">
           {code}
@@ -69,7 +69,7 @@ const markdownComponents = {
     return (
       <code
         {...props}
-        className={`${className ?? ''} rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] font-medium text-indigo-600`}
+        className={`${className ?? ''} bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] font-medium text-indigo-600`}
       >
         {children}
       </code>
@@ -105,9 +105,11 @@ const Preview = forwardRef<HTMLDivElement, PreviewProps>(
       '[&_sup.note-ref]:px-1 [&_sup.note-ref]:py-0.5 [&_sup.note-ref]:text-[0.65em] ' +
       '[&_sup.note-ref]:font-black [&_sup.note-ref]:text-indigo-700';
 
+    // The sheet stays white in both modes: it is the paper being produced, and
+    // the tool's surfaces are what darken around it.
     const containerClassName = isExport
       ? `bg-white w-[210mm] max-w-[210mm] min-h-[297mm] px-[15mm] py-[20mm] text-slate-800 break-words prose-pdf ${annotationStyles}`
-      : `bg-white w-full max-w-[800px] min-h-[1123px] paper-shadow px-[15mm] py-[20mm] md:px-[22mm] md:py-[25mm] text-slate-800 break-words prose-pdf origin-top transition-all hover:shadow-2xl rounded-[2px] ${annotationStyles} ${className}`;
+      : `bg-white w-full max-w-[800px] min-h-[1123px] paper-shadow px-[15mm] py-[20mm] md:px-[22mm] md:py-[25mm] text-slate-800 break-words prose-pdf origin-top ${annotationStyles} ${className}`;
 
     return (
       <div

@@ -5,7 +5,8 @@ export interface EditorProps {
   onChange: (value: string) => void;
   isEditorVisible: boolean;
   editorWidth: number;
-  isResizing: boolean;
+  /** Kept in the contract: App pauses transitions while a resize is dragging. */
+  isResizing?: boolean;
 }
 
 const Editor: React.FC<EditorProps> = ({
@@ -13,27 +14,22 @@ const Editor: React.FC<EditorProps> = ({
   onChange,
   isEditorVisible,
   editorWidth,
-  isResizing,
 }) => {
   return (
     <div
-      style={{
-        width: isEditorVisible ? `${editorWidth}px` : '0px',
-        transition: isResizing
-          ? 'none'
-          : 'width 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
-      }}
-      className="no-print flex flex-col bg-white dark:bg-slate-900 overflow-hidden relative border-r border-slate-100 dark:border-slate-800 transition-colors duration-300"
+      style={{ width: isEditorVisible ? `${editorWidth}px` : '0px' }}
+      className="no-print relative flex flex-col overflow-hidden border-r-2 border-ink bg-paper transition-colors duration-300"
     >
-      <div className="bg-slate-50/50 dark:bg-slate-800/50 px-6 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between whitespace-nowrap">
-        <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-          Markdown Kaynağı
+      <div className="flex items-center justify-between border-b border-rule bg-paper-2 px-4 py-1.5 whitespace-nowrap">
+        <span className="t-label">Markdown kaynağı</span>
+        <span className="code text-[11px] text-muted">
+          {markdown.split('\n').length} satır
         </span>
       </div>
       <textarea
         aria-label="Markdown içerik düzenleyici"
-        className="flex-1 p-8 editor-font text-[14px] resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 leading-relaxed selection:bg-indigo-100 dark:selection:bg-indigo-900/40 min-w-[300px] transition-colors duration-300"
-        placeholder="Yazmaya başlayın..."
+        className="editor-font min-w-[300px] flex-1 resize-none bg-plate p-6 text-[13.5px] leading-[1.7] text-[var(--color-on-plate)] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        placeholder="Yazmaya başlayın…"
         value={markdown}
         onChange={(e) => onChange(e.target.value)}
         spellCheck={false}

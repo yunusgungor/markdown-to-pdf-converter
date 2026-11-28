@@ -79,12 +79,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     });
   };
 
-  const fieldClass =
-    'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+  const fieldClass = 't-input';
 
   return (
     <div
-      className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-[3px] p-4"
+      className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-ink/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ai-settings-title"
@@ -92,20 +91,20 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+      <div className="plate w-full max-w-lg p-6">
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className="bg-indigo-600 p-2 rounded-xl text-white">
+            <div className="flex h-8 w-8 items-center justify-center bg-ink text-paper">
               <KeyRound size={18} />
             </div>
             <div>
               <h2
                 id="ai-settings-title"
-                className="font-bold text-slate-900 dark:text-slate-100"
+                className="font-display text-[15px] font-bold tracking-[-0.02em] text-ink"
               >
                 AI Sağlayıcısı
               </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="t-label mt-0.5 block">
                 Anahtarınız yalnızca bu tarayıcıda saklanır, sunucumuza gitmez.
               </p>
             </div>
@@ -113,7 +112,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             onClick={onClose}
             aria-label="Ayarları kapat"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="t-btn t-icon border-0 bg-transparent"
           >
             <X size={18} />
           </button>
@@ -121,7 +120,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
         <div className="space-y-4">
           <div>
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="t-label mb-1.5 block">
               Sağlayıcı
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -129,10 +128,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   key={provider}
                   onClick={() => changeProvider(provider)}
-                  className={`px-3 py-2 rounded-lg text-sm font-bold border transition-all ${
-                    draft.provider === provider
-                      ? 'bg-indigo-600 text-white border-indigo-600'
-                      : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-300'
+                  aria-pressed={draft.provider === provider}
+                  className={`t-btn flex-1 text-[13px] ${
+                    draft.provider === provider ? 't-btn--primary' : ''
                   }`}
                 >
                   {PROVIDER_DEFAULTS[provider].label}
@@ -142,7 +140,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           <label className="block">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="t-label mb-1.5 block">
               API Anahtarı
             </span>
             <div className="relative">
@@ -161,7 +159,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 onClick={() => setShowKey((v) => !v)}
                 aria-label={showKey ? 'Anahtarı gizle' : 'Anahtarı göster'}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-1 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink"
               >
                 {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -169,7 +167,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           </label>
 
           <label className="block">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="t-label mb-1.5 block">
               Base URL
             </span>
             <input
@@ -184,7 +182,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           </label>
 
           <label className="block">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <span className="t-label mb-1.5 block">
               Model
             </span>
             <input
@@ -202,10 +200,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         {feedback && (
           <div
             role="status"
-            className={`mt-4 flex items-start gap-2 text-xs font-semibold rounded-lg px-3 py-2 ${
+            className={`mt-4 flex items-start gap-2 border-l-2 bg-paper-2 px-3 py-2 text-[13px] font-medium ${
               feedback.ok
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400'
-                : 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400'
+                ? 'border-[var(--color-success)] text-[var(--color-success)]'
+                : 'border-danger text-danger'
             }`}
           >
             {feedback.ok && <Check size={14} className="mt-0.5 shrink-0" />}
@@ -213,11 +211,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3 mt-6">
+        <div className="mt-6 flex items-center justify-between gap-3">
           <button
             onClick={handleTest}
             disabled={testing || Boolean(problem)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+            className="t-btn"
           >
             {testing ? <Loader2 size={16} className="animate-spin" /> : null}
             Test et
@@ -225,13 +223,13 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+              className="t-btn border-0 bg-transparent"
             >
               Vazgeç
             </button>
             <button
               onClick={handleSave}
-              className="px-5 py-2 rounded-xl text-sm font-bold bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500"
+              className="t-btn t-btn--primary"
             >
               Kaydet
             </button>

@@ -10,13 +10,13 @@ describe('App', () => {
 
   it('renders without crashing', () => {
     render(<App />);
-    expect(screen.getByText(/Sistem Hazır/)).toBeInTheDocument();
+    expect(screen.getByText(/Hazır/)).toBeInTheDocument();
   });
 
   it('renders with light theme by default', () => {
     render(<App />);
     const container = document.querySelector('.min-h-screen');
-    expect(container).toHaveClass('bg-white');
+    expect(container).toHaveClass('bg-paper');
   });
 
   it('can toggle to dark theme', async () => {
@@ -37,7 +37,7 @@ describe('App', () => {
 
   it('renders with initial empty markdown', () => {
     render(<App />);
-    // Footer shows line count - empty should show 0
-    expect(screen.getByText(/Satır:/)).toBeInTheDocument();
+    // The line count appears both on the editor head and in the footer.
+    expect(screen.getAllByText(/satır/).length).toBeGreaterThan(0);
   });
 });

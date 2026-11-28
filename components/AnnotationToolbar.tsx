@@ -29,7 +29,7 @@ const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
   }, [isNoteOpen]);
 
   const buttonClass =
-    'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap';
+    'flex items-center gap-1.5 px-2 py-1.5 text-[12px] font-medium text-ink-2 hover:bg-paper-2 whitespace-nowrap';
 
   return (
     <div
@@ -39,7 +39,7 @@ const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
       aria-label="Açıklama araçları"
       onMouseDown={(e) => e.preventDefault()}
     >
-      <div className="flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-xl">
+      <div className="flex items-center gap-1 border-2 border-ink bg-plate p-1 shadow-[4px_4px_0_var(--color-paper-3)]">
         {isNoteOpen ? (
           <div className="flex flex-col gap-2 p-1.5 w-64">
             <textarea
@@ -54,8 +54,8 @@ const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
                 if (e.key === 'Escape') onClose();
               }}
               rows={3}
-              placeholder="Not metni..."
-              className="w-full resize-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Not metni…"
+              className="t-input h-auto w-full resize-none py-1.5 text-[12px]"
             />
             <div className="flex justify-end gap-1">
               <button onClick={onClose} className={buttonClass}>
@@ -64,7 +64,7 @@ const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
               <button
                 onClick={() => onApply('note', noteText)}
                 disabled={!noteText.trim()}
-                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 dark:bg-indigo-600 text-white disabled:opacity-40"
+                className="t-btn t-btn--primary px-2.5 py-1.5 text-[12px]"
               >
                 Not ekle
               </button>
@@ -96,7 +96,7 @@ const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
             <button
               onClick={onClose}
               aria-label="Araçları kapat"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="p-1.5 text-muted hover:bg-paper-2 hover:text-ink"
             >
               <X size={13} />
             </button>
